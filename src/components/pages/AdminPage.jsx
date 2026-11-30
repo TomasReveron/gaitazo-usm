@@ -30,7 +30,7 @@ const FILTER_TABS = [
   { id: 'verified', label: 'Verificados' },
 ];
 
-function RegistrationAdminCard({ reg, payment, onActionDone }) {
+function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt }) {
   const [canopy, setCanopy] = useState(reg.assignedCanopy || 'Toldo 1');
   const [spot, setSpot] = useState(reg.assignedSpot || 'Espacio 1');
   const [note, setNote] = useState(reg.adminNote || '');
@@ -118,11 +118,27 @@ function RegistrationAdminCard({ reg, payment, onActionDone }) {
 
       {payment && (
         <div className="admin-payment-box">
-          <strong>Comprobante Pago Móvil enviado ({payment.status}):</strong>
-          <span>
-            Banco: {payment.bank} · Tel: {payment.payerPhone} · Ref:{' '}
-            <code>{payment.referenceNumber}</code> · Bs. {payment.amountBs}
-          </span>
+          <div className="admin-payment-box__details">
+            <strong>Comprobante Pago Móvil enviado ({payment.status}):</strong>
+            <span>
+              Banco: {payment.bank} · Tel: {payment.payerPhone} · Ref:{' '}
+              <code>{payment.referenceNumber}</code> · Bs. {payment.amountBs}
+            </span>
+          </div>
+          {payment.receiptDataUrl && (
+            <button
+              type="button"
+              className="admin-receipt-btn"
+              onClick={() => onPreviewReceipt(payment.receiptDataUrl, reg.brandName)}
+            >
+              <img
+                src={payment.receiptDataUrl}
+                alt={`Capture de pago de ${reg.brandName}`}
+                className="admin-receipt-thumb"
+              />
+              <span>Ampliar capture</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -220,6 +236,7 @@ export function AdminPage({ onNavigateHome }) {
   const [payments, setPayments] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [filter, setFilter] = useState('all');
+  const [receiptPreview, setReceiptPreview] = useState(null);
 
   useEffect(() => {
     const unsub = subscribeAdminAuth((adminUser) => {
@@ -403,8 +420,39 @@ export function AdminPage({ onNavigateHome }) {
                       reg={reg}
                       payment={paymentsByRegId[reg.id]}
                       onActionDone={loadData}
+                      onPreviewReceipt={(url, brandName) =>
+                        setReceiptPreview({ url, brandName })
+                      }
                     />
                   ))}
+                </div>
+              )}
+
+              {receiptPreview && (
+                <div
+                  className="modal-backdrop"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`Capture de pago de ${receiptPreview.brandName}`}
+                  onClick={() => setReceiptPreview(null)}
+                >
+                  <div className="lightbox-card" onClick={(e) => e.stopPropagation()}>
+                    <div className="lightbox-card__header">
+                      <strong>Capture de pago · {receiptPreview.brandName}</strong>
+                      <button
+                        type="button"
+                        className="copy-chip"
+                        onClick={() => setReceiptPreview(null)}
+                      >
+                        Cerrar
+                      </button>
+                    </div>
+                    <img
+                      src={receiptPreview.url}
+                      alt={`Comprobante de ${receiptPreview.brandName}`}
+                      className="lightbox-card__img"
+                    />
+                  </div>
                 </div>
               )}
             </div>

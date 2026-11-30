@@ -83,6 +83,7 @@ export async function submitPaymentForPass({
   referenceNumber,
   amountBs,
   payerPhone,
+  receiptDataUrl,
 }) {
   const submissionRef = doc(collection(db, 'paymentSubmissions'));
   const passRef = doc(db, 'boothPasses', passToken);
@@ -95,6 +96,7 @@ export async function submitPaymentForPass({
     referenceNumber: referenceNumber.trim(),
     amountBs: Number(amountBs),
     payerPhone: payerPhone.trim(),
+    receiptDataUrl,
     status: 'pendiente',
     createdAt: serverTimestamp(),
   };

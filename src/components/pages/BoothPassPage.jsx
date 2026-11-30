@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import bvcLogo from '../../assets/bvc-logo.webp';
 import { CANOPY_ZONES, EVENT_INFO, PAYMENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { getBoothPassByToken, submitPaymentForPass } from '../../services/registrationsService';
+import { compressReceiptImage } from '../../utils/imageCompress';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { EditorialCard } from '../ui/EditorialCard';
@@ -31,6 +32,9 @@ export function BoothPassPage({ onNavigateHome }) {
   const [bank, setBank] = useState('');
   const [payerPhone, setPayerPhone] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
+  const [receiptDataUrl, setReceiptDataUrl] = useState('');
+  const [receiptFileName, setReceiptFileName] = useState('');
+  const [compressingReceipt, setCompressingReceipt] = useState(false);
   const [formErrors, setFormErrors] = useState({});
   const [submittingPayment, setSubmittingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState('');
@@ -84,6 +88,28 @@ export function BoothPassPage({ onNavigateHome }) {
     }
   };
 
+  const handleReceiptChange = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setCompressingReceipt(true);
+    setFormErrors((prev) => ({ ...prev, receipt: '' }));
+    try {
+      const compressed = await compressReceiptImage(file);
+      setReceiptDataUrl(compressed);
+      setReceiptFileName(file.name);
+    } catch (error) {
+      setReceiptDataUrl('');
+      setReceiptFileName('');
+      setFormErrors((prev) => ({
+        ...prev,
+        receipt: error.message || 'No se pudo procesar el capture del pago.',
+      }));
+    } finally {
+      setCompressingReceipt(false);
+    }
+  };
+
   const handlePaymentSubmit = async (event) => {
     event.preventDefault();
     setPaymentError('');
@@ -93,6 +119,9 @@ export function BoothPassPage({ onNavigateHome }) {
     if (payerPhone.trim().length < 7) nextErrors.payerPhone = 'Ingresa el teléfono pagador.';
     if (referenceNumber.trim().length < 4) {
       nextErrors.referenceNumber = 'Ingresa el número de referencia de la operación.';
+    }
+    if (!receiptDataUrl) {
+      nextErrors.receipt = 'Debes subir el capture del comprobante de pago.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -110,6 +139,7 @@ export function BoothPassPage({ onNavigateHome }) {
         referenceNumber,
         amountBs: PAYMENT_INFO.amountBs,
         payerPhone,
+        receiptDataUrl,
       });
       setPassData((prev) => ({ ...prev, status: 'pago_en_revision' }));
     } catch (error) {
@@ -345,6 +375,52 @@ export function BoothPassPage({ onNavigateHome }) {
                           <span className="field-error">{formErrors.referenceNumber}</span>
                         )}
                       </div>
+
+                      <div className="form-field">
+                        <label htmlFor="pay-receipt">
+                          Capture del comprobante de pago <span className="req">*</span>
+                        </label>
+
+                        {receiptDataUrl ? (
+                          <div className="receipt-preview">
+                            <img
+                              src={receiptDataUrl}
+                              alt="Vista previa del capture de pago"
+                              className="receipt-preview__img"
+                            />
+                            <div className="receipt-preview__meta">
+                              <span>{receiptFileName || 'Capture cargado'}</span>
+                              <label htmlFor="pay-receipt" className="copy-chip receipt-change-btn">
+                                Cambiar capture
+                              </label>
+                            </div>
+                          </div>
+                        ) : (
+                          <label
+                            htmlFor="pay-receipt"
+                            className={`receipt-upload ${formErrors.receipt ? 'receipt-upload--error' : ''}`}
+                          >
+                            <strong>
+                              {compressingReceipt
+                                ? 'Procesando imagen...'
+                                : 'Subir capture del Pago Móvil'}
+                            </strong>
+                            <span>JPG, PNG o WebP (se comprime automáticamente)</span>
+                          </label>
+                        )}
+
+                        <input
+                          id="pay-receipt"
+                          type="file"
+                          accept="image/*"
+                          required
+                          className="sr-only-input"
+                          onChange={handleReceiptChange}
+                        />
+                        {formErrors.receipt && (
+                          <span className="field-error">{formErrors.receipt}</span>
+                        )}
+                      </div>
                     </div>
 
                     {paymentError && (
@@ -357,9 +433,9 @@ export function BoothPassPage({ onNavigateHome }) {
                       type="submit"
                       variant="crimson"
                       size="lg"
-                      disabled={submittingPayment}
+                      disabled={submittingPayment || compressingReceipt}
                     >
-                      {submittingPayment ? 'Enviando referencia...' : 'Enviar referencia de pago'}
+                      {submittingPayment ? 'Enviando referencia...' : 'Enviar referencia y capture'}
                     </Button>
                   </form>
                 </div>
