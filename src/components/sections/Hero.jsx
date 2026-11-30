@@ -1,3 +1,4 @@
+import polarLogo from '../../assets/polar-logo.png';
 import { EVENT_INFO } from '../../data/eventData';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -56,7 +57,11 @@ export function Hero({ onRegisterClick }) {
           <span className="hero__sponsor-label">Patrocinador principal</span>
           <span className="hero__sponsor-divider" aria-hidden="true" />
           <span className="hero__sponsor-logo-pill">
-            <Icon name="sparkles" className="hero__sponsor-icon" />
+            <img
+              src={polarLogo}
+              alt={EVENT_INFO.mainSponsor}
+              className="hero__sponsor-img"
+            />
             <span>{EVENT_INFO.mainSponsor}</span>
           </span>
         </a>

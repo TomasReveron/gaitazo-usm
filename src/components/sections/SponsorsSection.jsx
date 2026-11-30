@@ -1,3 +1,4 @@
+import polarLogo from '../../assets/polar-logo.png';
 import { CAROUSEL_SPONSORS, MAIN_SPONSOR } from '../../data/eventData';
 import { Badge } from '../ui/Badge';
 import { FestiveDivider, Icon } from '../ui/Icons';
@@ -28,10 +29,12 @@ export function SponsorsSection() {
               <p className="main-sponsor-card__desc">{MAIN_SPONSOR.description}</p>
             </div>
 
-            <div className="main-sponsor-card__logo-box" aria-label={`Espacio para logo de ${MAIN_SPONSOR.name}`}>
-              <Icon name="sparkles" className="main-sponsor-card__icon" />
-              <span className="main-sponsor-card__logo-text">Logo {MAIN_SPONSOR.name}</span>
-              <span className="main-sponsor-card__logo-status">{MAIN_SPONSOR.status}</span>
+            <div className="main-sponsor-card__logo-box">
+              <img
+                src={polarLogo}
+                alt={`Logo oficial de ${MAIN_SPONSOR.name}`}
+                className="main-sponsor-card__img"
+              />
             </div>
           </div>
         </ScrollReveal>
