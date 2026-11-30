@@ -429,10 +429,10 @@
 }
 
 .hero__subtitle {
-  margin-top: 0.45rem;
+  margin-top: 0.35rem;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+  font-size: clamp(1.65rem, 3.6vw, 2.65rem);
   color: var(--color-gold-400);
 }
 
@@ -1703,7 +1703,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .highlights-grid,
   .steps-grid,
   .categories-grid,
@@ -1712,14 +1712,121 @@
     grid-template-columns: 1fr;
   }
 
+  .section-header,
+  .brand-space-details,
+  .experience-band__copy,
+  .experience-card,
+  .finance-box {
+    text-align: center;
+    align-items: center;
+  }
+
+  .section-header__rule {
+    margin-inline: auto;
+  }
+
+  .brand-split__cta {
+    display: flex;
+    justify-content: center;
+  }
+
   .hero__facts {
     border-radius: var(--radius-md);
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    max-width: 380px;
   }
 
-  .footer__links {
-    align-items: flex-start;
+  .hero__fact {
+    justify-content: center;
+  }
+
+  .hero__sponsor {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .countdown {
+    width: 100%;
+  }
+
+  .countdown__grid {
+    width: 100%;
+    max-width: 340px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .canopy-card__header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .canopy-card__note {
+    text-align: center;
+  }
+
+  .experience-band__badges {
+    align-items: center;
+  }
+
+  .experience-band__text {
+    margin-inline: auto;
+  }
+
+  .footer__inner,
+  .footer__brand,
+  .footer__links,
+  .footer__nav,
+  .footer__contacts {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .footer__contacts {
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero__cta-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__cta-group .btn {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .canopy-card {
+    padding: 1.25rem 1rem;
+  }
+
+  .canopy-blueprint {
+    padding: 0.75rem 0.65rem 0.9rem;
+  }
+
+  .canopy-blueprint__grid {
+    min-height: 128px;
+  }
+
+  .canopy-zone__name {
+    font-size: 0.85rem;
+  }
+
+  .canopy-zone__sub {
+    font-size: 0.68rem;
+  }
+
+  .modal-card {
+    padding: 1.45rem 1.2rem;
   }
 }
 
