@@ -1,7 +1,6 @@
 export const EVENT_INFO = {
   title: 'Bazar Navideño USM',
   subtitle: 'Uniendo facultades',
-  seasonBadge: 'Diciembre 2026 · Fecha por confirmar',
   venue: 'Plaza Central de la Universidad Santa María',
   shortVenue: 'Plaza Central USM',
   schedule: '12:00 p. m. a 7:30 p. m.',

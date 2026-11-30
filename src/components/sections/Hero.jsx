@@ -1,6 +1,5 @@
 import polarLogo from '../../assets/polar-logo.png';
 import { EVENT_INFO } from '../../data/eventData';
-import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Countdown } from '../ui/Countdown';
 import { ChristmasGarland, Icon, PineBranchDecor } from '../ui/Icons';
@@ -24,11 +23,6 @@ export function Hero({ onRegisterClick }) {
       <PineBranchDecor className="hero__pine hero__pine--right" />
 
       <div className="container hero__content">
-        <Badge tone="gold-outline" className="hero__badge">
-          <Icon name="calendar" className="hero__badge-icon" />
-          <span>{EVENT_INFO.seasonBadge}</span>
-        </Badge>
-
         <h1 className="hero__title">{EVENT_INFO.title}</h1>
         <p className="hero__subtitle">{EVENT_INFO.subtitle}</p>
 
