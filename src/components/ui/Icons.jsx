@@ -142,7 +142,28 @@ export function HolidayRibbonBanner({ children, className = '' }) {
         className="hero__ribbon-img"
         aria-hidden="true"
       />
-      <p className="hero__ribbon-text">{children}</p>
+      <svg
+        viewBox="0 0 720 209"
+        className="hero__ribbon-text-svg"
+        role="img"
+        aria-label={typeof children === 'string' ? children : 'Uniendo facultades'}
+      >
+        <defs>
+          <path id="ribbonTextArc" d="M 125 94 Q 360 28 595 94" />
+          <filter id="ribbonTextShadow" x="-10%" y="-20%" width="120%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.2" floodColor="#2B0505" floodOpacity="0.65" />
+          </filter>
+        </defs>
+        <text
+          className="hero__ribbon-svg-label"
+          filter="url(#ribbonTextShadow)"
+          dominantBaseline="central"
+        >
+          <textPath href="#ribbonTextArc" startOffset="50%" textAnchor="middle">
+            {children}
+          </textPath>
+        </text>
+      </svg>
     </div>
   );
 }
