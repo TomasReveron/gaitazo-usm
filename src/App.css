@@ -2685,6 +2685,62 @@
   padding: 0.7rem 0.9rem;
 }
 
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-stat-card {
+  background-color: var(--color-cream-50);
+  border: 1px solid rgba(197, 155, 72, 0.5);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.admin-stat-card span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-ink-500);
+}
+
+.admin-stat-card strong {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--color-pine-900);
+  line-height: 1.1;
+}
+
+.admin-stat-card--pine {
+  background-color: var(--color-pine-900);
+  border-color: var(--color-gold-500);
+}
+
+.admin-stat-card--pine span {
+  color: var(--color-gold-400);
+}
+
+.admin-stat-card--pine strong {
+  color: var(--color-cream-50);
+}
+
+@media (max-width: 1024px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .admin-toolbar {
   display: flex;
   flex-wrap: wrap;

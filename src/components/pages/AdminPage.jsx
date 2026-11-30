@@ -406,6 +406,45 @@ export function AdminPage({ onNavigateHome }) {
     });
   }, [registrations, passesByToken, paymentsByRegId]);
 
+  const logisticsStats = useMemo(() => {
+    const active = enrichedRegs.filter(
+      ({ effectiveStatus }) =>
+        effectiveStatus !== 'rechazada' && effectiveStatus !== 'cancelada'
+    );
+    const pendingReview = active.filter(
+      ({ effectiveStatus }) =>
+        effectiveStatus === 'recibida' || effectiveStatus === 'en_revision'
+    ).length;
+    const pendingVerify = active.filter(
+      ({ effectiveStatus }) => effectiveStatus === 'pago_en_revision'
+    ).length;
+    const verified = active.filter(
+      ({ effectiveStatus }) => effectiveStatus === 'pago_verificado'
+    ).length;
+    const confirmedOrVerified = active.filter(
+      ({ effectiveStatus }) =>
+        effectiveStatus === 'espacio_confirmado' ||
+        effectiveStatus === 'pendiente_pago' ||
+        effectiveStatus === 'pago_en_revision' ||
+        effectiveStatus === 'pago_verificado'
+    );
+    const electricityCount = active.filter(({ reg }) => Boolean(reg.needsElectricity)).length;
+    const cookOnSiteCount = active.filter(
+      ({ reg }) => reg.category === 'comida' && reg.foodPrepMode === 'en_lugar'
+    ).length;
+    const estimatedCanopies = Math.ceil(confirmedOrVerified.length / 3);
+
+    return {
+      total: active.length,
+      pendingReview,
+      pendingVerify,
+      verified,
+      estimatedCanopies,
+      electricityCount,
+      cookOnSiteCount,
+    };
+  }, [enrichedRegs]);
+
   const filteredRegs = useMemo(() => {
     switch (filter) {
       case 'pending':
@@ -488,6 +527,35 @@ export function AdminPage({ onNavigateHome }) {
 
           {authReady && user && (
             <div className="admin-dashboard">
+              <div className="admin-stats-grid" aria-label="Resumen logístico del bazar">
+                <div className="admin-stat-card">
+                  <span>Postulaciones activas</span>
+                  <strong>{logisticsStats.total}</strong>
+                </div>
+                <div className="admin-stat-card">
+                  <span>Por aprobar / Verificar pago</span>
+                  <strong>
+                    {logisticsStats.pendingReview} / {logisticsStats.pendingVerify}
+                  </strong>
+                </div>
+                <div className="admin-stat-card admin-stat-card--pine">
+                  <span>Pagos verificados</span>
+                  <strong>{logisticsStats.verified}</strong>
+                </div>
+                <div className="admin-stat-card">
+                  <span>Toldos 3 × 3 m est.</span>
+                  <strong>{logisticsStats.estimatedCanopies}</strong>
+                </div>
+                <div className="admin-stat-card">
+                  <span>Piden electricidad</span>
+                  <strong>{logisticsStats.electricityCount}</strong>
+                </div>
+                <div className="admin-stat-card">
+                  <span>Comida en el lugar</span>
+                  <strong>{logisticsStats.cookOnSiteCount}</strong>
+                </div>
+              </div>
+
               <div className="admin-toolbar">
                 <div className="admin-filters">
                   {FILTER_TABS.map((tab) => (
