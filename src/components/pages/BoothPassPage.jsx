@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import bvcLogo from '../../assets/bvc-logo.webp';
-import { CANOPY_ZONES, EVENT_INFO, PAYMENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
+import {
+  CANOPY_ZONES,
+  EVENT_INFO,
+  PAYMENT_INFO,
+  USEMISTAS_CONTACTS,
+  VENEZUELA_BANKS,
+} from '../../data/eventData';
 import { getBoothPassByToken, submitPaymentForPass } from '../../services/registrationsService';
 import { compressReceiptImage } from '../../utils/imageCompress';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { CustomSelect } from '../ui/CustomSelect';
 import { EditorialCard } from '../ui/EditorialCard';
 import { FestiveDivider, Icon, OrnamentIcon, PineBranchDecor } from '../ui/Icons';
 
@@ -319,17 +326,16 @@ export function BoothPassPage({ onNavigateHome }) {
                         <label htmlFor="pay-bank">
                           Banco emisor <span className="req">*</span>
                         </label>
-                        <input
+                        <CustomSelect
                           id="pay-bank"
-                          type="text"
-                          required
-                          placeholder="Ej. Banesco, Mercantil, Banco de Venezuela..."
+                          options={VENEZUELA_BANKS}
                           value={bank}
-                          onChange={(e) => {
-                            setBank(e.target.value);
+                          placeholder="Selecciona el banco de origen"
+                          onChange={(val) => {
+                            setBank(val);
                             setFormErrors((p) => ({ ...p, bank: '' }));
                           }}
-                          aria-invalid={Boolean(formErrors.bank)}
+                          hasError={Boolean(formErrors.bank)}
                         />
                         {formErrors.bank && <span className="field-error">{formErrors.bank}</span>}
                       </div>

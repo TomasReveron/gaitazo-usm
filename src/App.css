@@ -2169,6 +2169,8 @@
   margin: 0;
   padding: 0.4rem;
   list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
   background-color: var(--color-cream-50);
   border: 1.5px solid var(--color-gold-500);
   border-radius: var(--radius-md);

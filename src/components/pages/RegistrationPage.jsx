@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { EVENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { submitRegistration } from '../../services/registrationsService';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { CustomSelect } from '../ui/CustomSelect';
 import { EditorialCard } from '../ui/EditorialCard';
 import { FestiveDivider, Icon, OrnamentIcon, PineBranchDecor } from '../ui/Icons';
 
@@ -30,75 +31,6 @@ const INITIAL_FORM = {
   electricityDetails: '',
   foodPrepMode: '',
 };
-
-function CategoryDropdown({ id, value, onChange, hasError }) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef(null);
-  const selected = CATEGORY_OPTIONS.find((opt) => opt.value === value);
-
-  useEffect(() => {
-    if (!open) return undefined;
-
-    const handleOutside = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleOutside);
-    window.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      window.removeEventListener('keydown', handleEscape);
-    };
-  }, [open]);
-
-  return (
-    <div ref={containerRef} className={`custom-select ${open ? 'custom-select--open' : ''}`}>
-      <button
-        id={id}
-        type="button"
-        className={`custom-select__trigger ${!selected ? 'custom-select__trigger--placeholder' : ''}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-invalid={hasError}
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        <span>{selected ? selected.label : 'Selecciona una categoría'}</span>
-        <Icon name="chevron-down" className="custom-select__chevron" />
-      </button>
-
-      {open && (
-        <ul className="custom-select__menu" role="listbox" aria-labelledby={id}>
-          {CATEGORY_OPTIONS.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <li key={opt.value} role="option" aria-selected={isSelected}>
-                <button
-                  type="button"
-                  className={`custom-select__option ${isSelected ? 'custom-select__option--active' : ''}`}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                >
-                  <span>{opt.label}</span>
-                  {isSelected && <span className="custom-select__check" aria-hidden="true">✓</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 function validateForm(values) {
   const errors = {};
@@ -438,9 +370,11 @@ export function RegistrationPage({ onNavigateHome }) {
                       <label htmlFor="reg-category">
                         Tipo de emprendimiento <span className="req">*</span>
                       </label>
-                      <CategoryDropdown
+                      <CustomSelect
                         id="reg-category"
+                        options={CATEGORY_OPTIONS}
                         value={values.category}
+                        placeholder="Selecciona una categoría"
                         onChange={(val) => handleFieldChange('category', val)}
                         hasError={Boolean(errors.category)}
                       />

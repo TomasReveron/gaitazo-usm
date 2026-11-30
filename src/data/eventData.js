@@ -173,6 +173,34 @@ export const PAYMENT_INFO = {
   amountFormatted: 'Bs. 27.124,00',
 };
 
+export const VENEZUELA_BANKS = [
+  { value: '0102 · Banco de Venezuela', label: '0102 · Banco de Venezuela' },
+  { value: '0134 · Banesco', label: '0134 · Banesco' },
+  { value: '0105 · Banco Mercantil', label: '0105 · Banco Mercantil' },
+  { value: '0108 · BBVA Provincial', label: '0108 · BBVA Provincial' },
+  { value: '0172 · Bancamiga', label: '0172 · Bancamiga' },
+  { value: '0191 · Banco Nacional de Crédito (BNC)', label: '0191 · Banco Nacional de Crédito (BNC)' },
+  { value: '0104 · Venezolano de Crédito', label: '0104 · Venezolano de Crédito' },
+  { value: '0174 · Banplus', label: '0174 · Banplus' },
+  { value: '0114 · Bancaribe', label: '0114 · Bancaribe' },
+  { value: '0115 · Banco Exterior', label: '0115 · Banco Exterior' },
+  { value: '0163 · Banco del Tesoro', label: '0163 · Banco del Tesoro' },
+  { value: '0175 · Banco Digital de los Trabajadores', label: '0175 · Banco Digital de los Trabajadores' },
+  { value: '0151 · BFC Banco Fondo Común', label: '0151 · BFC Banco Fondo Común' },
+  { value: '0156 · 100% Banco', label: '0156 · 100% Banco' },
+  { value: '0138 · Banco Plaza', label: '0138 · Banco Plaza' },
+  { value: '0171 · Banco Activo', label: '0171 · Banco Activo' },
+  { value: '0128 · Banco Caroní', label: '0128 · Banco Caroní' },
+  { value: '0137 · Banco Sofitasa', label: '0137 · Banco Sofitasa' },
+  { value: '0157 · DelSur Banco Universal', label: '0157 · DelSur Banco Universal' },
+  { value: '0168 · Bancrecer', label: '0168 · Bancrecer' },
+  { value: '0169 · R4 Banco Microfinanciero', label: '0169 · R4 Banco Microfinanciero' },
+  { value: '0146 · Bangente', label: '0146 · Bangente' },
+  { value: '0166 · Banco Agrícola de Venezuela', label: '0166 · Banco Agrícola de Venezuela' },
+  { value: '0177 · Banfanb', label: '0177 · Banfanb' },
+  { value: '0178 · N58 Banco Digital', label: '0178 · N58 Banco Digital' },
+];
+
 export const REGISTRATION_CHECKLIST = [
   'Nombre, apellido y cédula del responsable',
   'Número de WhatsApp de contacto',
