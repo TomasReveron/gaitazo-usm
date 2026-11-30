@@ -14,7 +14,7 @@ export const EVENT_INFO = {
   canopyDescription:
     'La inscripción incluye un espacio bajo un toldo compartido de 3 × 3 metros. Tenemos previsto ubicar hasta tres emprendimientos por toldo, según las medidas de cada puesto. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
   canopyExtras:
-    'Si vendes comida, indícanos si la llevarás lista o si la prepararás en el lugar. Si necesitas electricidad, dinos qué equipo vas a conectar para que podamos confirmar la disponibilidad.',
+    'Si vendes comida, deberas llevarla lista para servir, no se permitira prepararla en el lugar. Si necesitas electricidad, dinos qué equipo vas a conectar para que podamos confirmar la disponibilidad.',
 };
 
 export const NAV_LINKS = [
@@ -143,24 +143,17 @@ export const FAQ_ITEMS = [
 export const USEMISTAS_CONTACTS = [
   {
     id: 'mariangel',
-    name: 'Mariángel',
+    name: 'Mariángel Morón',
     role: '+Usemistas',
     displayPhone: '+58 412-8601260',
     whatsappUrl: 'https://wa.me/584128601260',
   },
   {
-    id: 'soares',
-    name: 'Soares',
+    id: 'isa',
+    name: 'Isa Rodríguez',
     role: '+Usemistas',
-    displayPhone: '+58 424-2078321',
-    whatsappUrl: 'https://wa.me/584242078321',
-  },
-  {
-    id: 'javier',
-    name: 'Javier',
-    role: '+Usemistas',
-    displayPhone: '+58 414-0110411',
-    whatsappUrl: 'https://wa.me/584140110411',
+    displayPhone: '+58 412-5558987',
+    whatsappUrl: 'https://wa.me/584125558987',
   },
 ];
 
