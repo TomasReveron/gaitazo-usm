@@ -1,0 +1,35 @@
+import { BAZAAR_CATEGORIES } from '../../data/eventData';
+import { EditorialCard } from '../ui/EditorialCard';
+import { Icon } from '../ui/Icons';
+import { SectionHeader } from '../ui/SectionHeader';
+
+export function BazaarCategories() {
+  return (
+    <section id="categorias" className="section section--cream-alt">
+      <div className="container">
+        <SectionHeader
+          id="categorias-titulo"
+          align="center"
+          title="Categorías del Bazar"
+          description="Un espacio abierto para todo el talento emprendedor de la comunidad usemista."
+        />
+
+        <div className="categories-grid">
+          {BAZAAR_CATEGORIES.map((category) => (
+            <EditorialCard
+              key={category.id}
+              withPineCorners
+              className="category-card"
+            >
+              <div className="category-card__icon-wrap">
+                <Icon name={category.icon} className="category-card__icon" />
+              </div>
+              <h3 className="category-card__title">{category.title}</h3>
+              <p className="category-card__desc">{category.description}</p>
+            </EditorialCard>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
