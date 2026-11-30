@@ -2105,6 +2105,108 @@
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
+.form-field textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+/* Custom Dropdown Menu */
+.custom-select {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  color: var(--color-ink-900);
+  background-color: #ffffff;
+  border: 1.5px solid rgba(13, 59, 38, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.custom-select__trigger--placeholder {
+  color: var(--color-ink-500);
+}
+
+.custom-select--open .custom-select__trigger,
+.custom-select__trigger:focus-visible {
+  outline: none;
+  border-color: var(--color-pine-800);
+  box-shadow: 0 0 0 3px rgba(13, 59, 38, 0.12);
+}
+
+.custom-select__trigger[aria-invalid='true'] {
+  border-color: var(--color-crimson-700);
+}
+
+.custom-select__chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--color-gold-600);
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+.custom-select--open .custom-select__chevron {
+  transform: rotate(180deg);
+}
+
+.custom-select__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background-color: var(--color-cream-50);
+  border: 1.5px solid var(--color-gold-500);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 36px -14px rgba(8, 39, 25, 0.3);
+  animation: modal-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.custom-select__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.85rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 0.93rem;
+  color: var(--color-ink-900);
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.custom-select__option:hover {
+  background-color: rgba(197, 155, 72, 0.18);
+  color: var(--color-pine-900);
+}
+
+.custom-select__option--active {
+  background-color: rgba(122, 28, 28, 0.1);
+  color: var(--color-crimson-700);
+  font-weight: 600;
+}
+
+.custom-select__check {
+  color: var(--color-crimson-700);
+  font-weight: 700;
+}
+
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {

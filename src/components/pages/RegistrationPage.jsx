@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EVENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { submitRegistration } from '../../services/registrationsService';
 import { Badge } from '../ui/Badge';
@@ -30,6 +30,75 @@ const INITIAL_FORM = {
   electricityDetails: '',
   foodPrepMode: '',
 };
+
+function CategoryDropdown({ id, value, onChange, hasError }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  const selected = CATEGORY_OPTIONS.find((opt) => opt.value === value);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className={`custom-select ${open ? 'custom-select--open' : ''}`}>
+      <button
+        id={id}
+        type="button"
+        className={`custom-select__trigger ${!selected ? 'custom-select__trigger--placeholder' : ''}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-invalid={hasError}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <span>{selected ? selected.label : 'Selecciona una categoría'}</span>
+        <Icon name="chevron-down" className="custom-select__chevron" />
+      </button>
+
+      {open && (
+        <ul className="custom-select__menu" role="listbox" aria-labelledby={id}>
+          {CATEGORY_OPTIONS.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <li key={opt.value} role="option" aria-selected={isSelected}>
+                <button
+                  type="button"
+                  className={`custom-select__option ${isSelected ? 'custom-select__option--active' : ''}`}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{opt.label}</span>
+                  {isSelected && <span className="custom-select__check" aria-hidden="true">✓</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function validateForm(values) {
   const errors = {};
@@ -82,7 +151,9 @@ function validateForm(values) {
     errors.tableDepthCm = 'Ingresa un fondo válido en cm (1 a 500).';
   }
 
-  if (values.equipment.trim().length > 500) {
+  if (!values.equipment.trim()) {
+    errors.equipment = 'Indica qué equipos o mobiliario llevarás (o escribe "Ninguno").';
+  } else if (values.equipment.trim().length > 500) {
     errors.equipment = 'Máximo 500 caracteres.';
   }
 
@@ -179,12 +250,12 @@ export function RegistrationPage({ onNavigateHome }) {
 
           <Badge tone="gold-outline" className="reg-hero__badge">
             <Icon name="sparkles" className="reg-hero__badge-icon" />
-            <span>{EVENT_INFO.title} · Registro de Emprendimientos</span>
+            <span>{EVENT_INFO.title} · Paso 1: Pre-registro</span>
           </Badge>
 
           <h1 className="reg-hero__title">Registra tu emprendimiento</h1>
           <p className="reg-hero__desc">
-            Completa el formulario para evaluar las medidas de tu puesto dentro del toldo compartido de 3 × 3 metros y confirmar disponibilidad.
+            Completa los datos de tu marca para evaluar las medidas de tu puesto bajo el toldo compartido de 3 × 3 metros y confirmar disponibilidad.
           </p>
         </div>
       </section>
@@ -195,7 +266,7 @@ export function RegistrationPage({ onNavigateHome }) {
             <div className="reg-success-wrap">
               <EditorialCard withPineCorners hoverable={false} className="reg-success-card">
                 <OrnamentIcon className="reg-success-card__ornament" />
-                <span className="reg-success-card__eyebrow">Registro recibido</span>
+                <span className="reg-success-card__eyebrow">Paso 1 completado</span>
                 <h2 className="reg-success-card__title">¡Tu postulación fue enviada!</h2>
 
                 <p className="reg-success-card__message">
@@ -263,7 +334,7 @@ export function RegistrationPage({ onNavigateHome }) {
                 <div className="reg-fieldset">
                   <h2 className="reg-fieldset__title">1. Datos del responsable</h2>
                   <p className="reg-fieldset__sub">
-                    Ingresa los datos de la persona encargada del puesto.
+                    Todos los campos marcados con <span className="req">*</span> son obligatorios.
                   </p>
 
                   <div className="reg-grid-2">
@@ -275,6 +346,7 @@ export function RegistrationPage({ onNavigateHome }) {
                         id="reg-firstName"
                         name="firstName"
                         type="text"
+                        required
                         autoComplete="given-name"
                         placeholder="Ej. María"
                         value={values.firstName}
@@ -292,6 +364,7 @@ export function RegistrationPage({ onNavigateHome }) {
                         id="reg-lastName"
                         name="lastName"
                         type="text"
+                        required
                         autoComplete="family-name"
                         placeholder="Ej. González"
                         value={values.lastName}
@@ -311,6 +384,7 @@ export function RegistrationPage({ onNavigateHome }) {
                         id="reg-cedula"
                         name="cedula"
                         type="text"
+                        required
                         placeholder="Ej. V-28.101.014"
                         value={values.cedula}
                         onChange={(e) => handleFieldChange('cedula', e.target.value)}
@@ -327,6 +401,7 @@ export function RegistrationPage({ onNavigateHome }) {
                         id="reg-whatsapp"
                         name="whatsapp"
                         type="tel"
+                        required
                         autoComplete="tel"
                         placeholder="Ej. +58 412-1234567"
                         value={values.whatsapp}
@@ -350,6 +425,7 @@ export function RegistrationPage({ onNavigateHome }) {
                         id="reg-brandName"
                         name="brandName"
                         type="text"
+                        required
                         placeholder="Ej. Dulces Navideños CCS"
                         value={values.brandName}
                         onChange={(e) => handleFieldChange('brandName', e.target.value)}
@@ -362,20 +438,12 @@ export function RegistrationPage({ onNavigateHome }) {
                       <label htmlFor="reg-category">
                         Tipo de emprendimiento <span className="req">*</span>
                       </label>
-                      <select
+                      <CategoryDropdown
                         id="reg-category"
-                        name="category"
                         value={values.category}
-                        onChange={(e) => handleFieldChange('category', e.target.value)}
-                        aria-invalid={Boolean(errors.category)}
-                      >
-                        <option value="">Selecciona una categoría</option>
-                        {CATEGORY_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => handleFieldChange('category', val)}
+                        hasError={Boolean(errors.category)}
+                      />
                       {errors.category && <span className="field-error">{errors.category}</span>}
                     </div>
                   </div>
@@ -387,6 +455,7 @@ export function RegistrationPage({ onNavigateHome }) {
                     <textarea
                       id="reg-products"
                       name="products"
+                      required
                       rows={3}
                       placeholder="Cuéntanos qué ofrecerás al público ese día..."
                       value={values.products}
@@ -446,6 +515,7 @@ export function RegistrationPage({ onNavigateHome }) {
                         id="reg-tableWidthCm"
                         name="tableWidthCm"
                         type="number"
+                        required
                         min="1"
                         max="500"
                         placeholder="Ej. 120"
@@ -466,6 +536,7 @@ export function RegistrationPage({ onNavigateHome }) {
                         id="reg-tableDepthCm"
                         name="tableDepthCm"
                         type="number"
+                        required
                         min="1"
                         max="500"
                         placeholder="Ej. 60"
@@ -480,12 +551,15 @@ export function RegistrationPage({ onNavigateHome }) {
                   </div>
 
                   <div className="form-field">
-                    <label htmlFor="reg-equipment">¿Qué equipos o mobiliario llevarás?</label>
+                    <label htmlFor="reg-equipment">
+                      ¿Qué equipos o mobiliario llevarás? <span className="req">*</span>
+                    </label>
                     <input
                       id="reg-equipment"
                       name="equipment"
                       type="text"
-                      placeholder="Ej. Cava térmica, exhibidor de madera, sillas (opcional)"
+                      required
+                      placeholder="Ej. Cava térmica, exhibidor, sillas (o escribe Ninguno)"
                       value={values.equipment}
                       onChange={(e) => handleFieldChange('equipment', e.target.value)}
                       aria-invalid={Boolean(errors.equipment)}
@@ -494,7 +568,9 @@ export function RegistrationPage({ onNavigateHome }) {
                   </div>
 
                   <div className="form-field">
-                    <span className="form-label-text">¿Necesitas electricidad?</span>
+                    <span className="form-label-text">
+                      ¿Necesitas electricidad? <span className="req">*</span>
+                    </span>
                     <div className="radio-group">
                       <label className="radio-pill">
                         <input
@@ -525,6 +601,7 @@ export function RegistrationPage({ onNavigateHome }) {
                       <textarea
                         id="reg-electricityDetails"
                         name="electricityDetails"
+                        required
                         rows={2}
                         placeholder="Indica el equipo y consumo aproximado para confirmar disponibilidad..."
                         value={values.electricityDetails}
@@ -557,21 +634,6 @@ export function RegistrationPage({ onNavigateHome }) {
               </form>
 
               <aside className="reg-aside">
-                <EditorialCard hoverable={false} className="reg-info-card">
-                  <h3 className="reg-info-card__title">¿Qué pasa después de enviar?</h3>
-                  <ol className="reg-info-steps">
-                    <li>
-                      <strong>Recibimos tu solicitud:</strong> queda guardada en nuestro sistema con estado inicial <em>Recibida</em>.
-                    </li>
-                    <li>
-                      <strong>Confirmamos por WhatsApp:</strong> validamos el espacio de tu mesa en el toldo 3 × 3 m y la toma eléctrica si la solicitaste.
-                    </li>
-                    <li>
-                      <strong>Pago y reserva:</strong> una vez confirmado el puesto, te enviaremos los datos de pago y el monto para verificar tu referencia.
-                    </li>
-                  </ol>
-                </EditorialCard>
-
                 <div className="finance-box">
                   <h3 className="finance-box__title">¿Dudas? · +Usemistas</h3>
                   <p className="finance-box__desc">
