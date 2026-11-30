@@ -523,7 +523,7 @@ export function BoothPassPage({ onNavigateHome }) {
                   <FestiveDivider />
 
                   <p className="pass-card__lead">
-                    {EVENT_INFO.venue} · {EVENT_INFO.schedule}
+                    {EVENT_INFO.confirmedDate} · {EVENT_INFO.venue} · {EVENT_INFO.schedule}
                   </p>
                 </EditorialCard>
               )}

@@ -37,6 +37,10 @@ export function Hero({ onRegisterClick }) {
 
         <div className="hero__facts" role="list" aria-label="Datos clave del evento">
           <div className="hero__fact" role="listitem">
+            <Icon name="calendar" className="hero__fact-icon" />
+            <span>{EVENT_INFO.confirmedDate}</span>
+          </div>
+          <div className="hero__fact" role="listitem">
             <Icon name="map-pin" className="hero__fact-icon" />
             <span>{EVENT_INFO.venue}</span>
           </div>

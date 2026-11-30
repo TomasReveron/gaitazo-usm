@@ -3,6 +3,7 @@ export const EVENT_INFO = {
   subtitle: 'Uniendo facultades',
   venue: 'Plaza Central de la Universidad Santa María',
   shortVenue: 'Plaza Central USM',
+  confirmedDate: 'Jueves 3 de diciembre',
   schedule: '12:00 p. m. a 7:30 p. m.',
   targetDateIso: '2026-12-03T12:00:00-04:00', // Fecha tentativa (por confirmar)
   ctaPrompt: '¿Quieres formar parte?',
