@@ -31,8 +31,8 @@ export function UsmCrest({ className = '' }) {
         textAnchor="middle"
         fill="currentColor"
         fontSize="13.5"
-        fontWeight="700"
-        fontFamily="Fraunces, Georgia, serif"
+        fontWeight="400"
+        fontFamily="Berkshire Swash, Georgia, serif"
         letterSpacing="0.8"
       >
         USM

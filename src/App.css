@@ -457,12 +457,11 @@
 
 .hero__ribbon-svg-label {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 400;
   font-style: normal;
-  font-size: 33px;
-  letter-spacing: 0.03em;
+  font-size: 34px;
+  letter-spacing: 0.02em;
   fill: #fff9ee;
-  font-variation-settings: 'SOFT' 35, 'WONK' 1;
 }
 
 @media (max-width: 520px) {
