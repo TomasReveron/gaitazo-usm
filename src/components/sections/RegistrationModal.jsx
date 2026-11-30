@@ -1,43 +1,69 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { REGISTRATION_CHECKLIST, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { Button } from '../ui/Button';
-import { Icon } from '../ui/Icons';
+import { Icon, OrnamentIcon } from '../ui/Icons';
 
 export function RegistrationModal({ isOpen, onClose }) {
+  const [rendered, setRendered] = useState(isOpen);
+  const [closing, setClosing] = useState(false);
+
+  const handleClose = useCallback(() => {
+    setClosing(true);
+    setTimeout(() => {
+      setClosing(false);
+      setRendered(false);
+      onClose();
+    }, 220);
+  }, [onClose]);
+
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (isOpen) {
+      setRendered(true);
+      setClosing(false);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!rendered) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        onClose();
+        handleClose();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [rendered, handleClose]);
 
-  if (!isOpen) return null;
+  if (!rendered) return null;
 
   return (
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop ${closing ? 'modal-backdrop--closing' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="registro-modal-titulo"
-      onClick={onClose}
+      onClick={handleClose}
     >
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`modal-card ${closing ? 'modal-card--closing' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           className="modal-card__close"
           aria-label="Cerrar ventana"
-          onClick={onClose}
+          onClick={handleClose}
         >
           <Icon name="close" />
         </button>
 
-        <span className="modal-card__eyebrow">Próximamente · Registro de Emprendimientos</span>
+        <div className="modal-card__header-row">
+          <OrnamentIcon className="modal-card__ornament" />
+          <span className="modal-card__eyebrow">Próximamente · Registro de Emprendimientos</span>
+        </div>
+
         <h2 id="registro-modal-titulo" className="modal-card__title">
           Prepara tu información para el registro
         </h2>
@@ -74,7 +100,7 @@ export function RegistrationModal({ isOpen, onClose }) {
         </div>
 
         <div className="modal-card__actions">
-          <Button variant="crimson" size="md" onClick={onClose}>
+          <Button variant="crimson" size="md" onClick={handleClose}>
             Entendido
           </Button>
         </div>

@@ -8,6 +8,7 @@ import { Hero } from './components/sections/Hero';
 import { Navbar } from './components/sections/Navbar';
 import { RegistrationModal } from './components/sections/RegistrationModal';
 import { RegistrationSteps } from './components/sections/RegistrationSteps';
+import { ScrollProgress } from './components/ui/ScrollProgress';
 import './App.css';
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
         Saltar al contenido principal
       </a>
 
+      <ScrollProgress />
       <Navbar onRegisterClick={openRegistrationModal} />
 
       <main id="contenido-principal">

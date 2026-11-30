@@ -42,28 +42,53 @@ export function UsmCrest({ className = '' }) {
 export function ChristmasGarland({ className = '' }) {
   return (
     <svg
-      viewBox="0 0 1200 64"
+      viewBox="0 0 1200 76"
       fill="none"
       preserveAspectRatio="none"
       className={className}
       aria-hidden="true"
     >
       <path
-        d="M0 10Q150 48 300 14T600 18T900 14T1200 12"
-        stroke="rgba(217, 182, 108, 0.42)"
-        strokeWidth="1.6"
+        d="M0 10Q150 52 300 14T600 18T900 14T1200 12"
+        stroke="rgba(217, 182, 108, 0.48)"
+        strokeWidth="1.8"
       />
-      <circle cx="95" cy="27" r="4" className="garland-bulb garland-bulb--gold" />
-      <circle cx="195" cy="29" r="3.5" className="garland-bulb garland-bulb--red" />
+      <path
+        d="M0 14Q150 46 300 18T600 22T900 18T1200 16"
+        stroke="rgba(27, 99, 66, 0.72)"
+        strokeWidth="4"
+        strokeDasharray="6 10"
+        strokeLinecap="round"
+      />
+      <circle cx="95" cy="29" r="4" className="garland-bulb garland-bulb--gold" />
+      <circle cx="195" cy="31" r="3.5" className="garland-bulb garland-bulb--red" />
       <circle cx="300" cy="14" r="4.5" className="garland-bulb garland-bulb--gold" />
-      <circle cx="410" cy="27" r="3.5" className="garland-bulb garland-bulb--warm" />
-      <circle cx="515" cy="28" r="4" className="garland-bulb garland-bulb--red" />
+      <circle cx="410" cy="29" r="3.5" className="garland-bulb garland-bulb--warm" />
+      <circle cx="515" cy="30" r="4" className="garland-bulb garland-bulb--red" />
       <circle cx="600" cy="18" r="4.5" className="garland-bulb garland-bulb--gold" />
-      <circle cx="705" cy="27" r="3.5" className="garland-bulb garland-bulb--warm" />
-      <circle cx="810" cy="27" r="4" className="garland-bulb garland-bulb--red" />
+      <circle cx="705" cy="29" r="3.5" className="garland-bulb garland-bulb--warm" />
+      <circle cx="810" cy="29" r="4" className="garland-bulb garland-bulb--red" />
       <circle cx="900" cy="14" r="4.5" className="garland-bulb garland-bulb--gold" />
-      <circle cx="1010" cy="26" r="3.5" className="garland-bulb garland-bulb--warm" />
-      <circle cx="1115" cy="24" r="4" className="garland-bulb garland-bulb--red" />
+      <circle cx="1010" cy="28" r="3.5" className="garland-bulb garland-bulb--warm" />
+      <circle cx="1115" cy="26" r="4" className="garland-bulb garland-bulb--red" />
+
+      {/* Hanging Christmas baubles */}
+      <g className="garland-bauble garland-bauble--1">
+        <line x1="150" y1="35" x2="150" y2="52" stroke="rgba(217,182,108,0.6)" strokeWidth="1.2" />
+        <circle cx="150" cy="59" r="7.5" fill="#7A1C1C" stroke="#D9B66C" strokeWidth="1.2" />
+      </g>
+      <g className="garland-bauble garland-bauble--2">
+        <line x1="455" y1="33" x2="455" y2="48" stroke="rgba(217,182,108,0.6)" strokeWidth="1.2" />
+        <circle cx="455" cy="54" r="6.5" fill="#C59B48" stroke="#FAF7F0" strokeWidth="1" />
+      </g>
+      <g className="garland-bauble garland-bauble--3">
+        <line x1="755" y1="33" x2="755" y2="51" stroke="rgba(217,182,108,0.6)" strokeWidth="1.2" />
+        <circle cx="755" cy="58" r="7.5" fill="#7A1C1C" stroke="#D9B66C" strokeWidth="1.2" />
+      </g>
+      <g className="garland-bauble garland-bauble--2">
+        <line x1="1055" y1="31" x2="1055" y2="47" stroke="rgba(217,182,108,0.6)" strokeWidth="1.2" />
+        <circle cx="1055" cy="53" r="6.5" fill="#C59B48" stroke="#FAF7F0" strokeWidth="1" />
+      </g>
     </svg>
   );
 }
@@ -72,9 +97,34 @@ export function FestiveDivider() {
   return (
     <div className="festive-divider" aria-hidden="true">
       <span className="festive-divider__line" />
-      <span className="festive-divider__star">✦</span>
+      <span className="festive-divider__holly">
+        <span className="festive-divider__berry" />
+        <span className="festive-divider__star">✦</span>
+        <span className="festive-divider__berry" />
+      </span>
       <span className="festive-divider__line" />
     </div>
+  );
+}
+
+export function OrnamentIcon({ className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 40 48"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M20 2v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="16" y="10" width="8" height="4" rx="1" fill="currentColor" />
+      <circle cx="20" cy="28" r="14" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M9 28c4-3 18-3 22 0M11 34c5-2 13-2 18 0"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeOpacity="0.65"
+      />
+    </svg>
   );
 }
 

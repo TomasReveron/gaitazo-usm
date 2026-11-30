@@ -1,14 +1,40 @@
 /* ==========================================================================
-   Navbar
+   Scroll Progress Bar & Navbar
    ========================================================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 70;
+  pointer-events: none;
+  background-color: rgba(8, 39, 25, 0.25);
+}
+
+.scroll-progress__bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--color-gold-500), #f2ce7c, var(--color-crimson-600));
+  transition: transform 80ms linear;
+}
+
 .navbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(13, 59, 38, 0.96);
+  background-color: rgba(13, 59, 38, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(217, 182, 108, 0.25);
   color: var(--color-cream-100);
+  transition: background-color 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+}
+
+.navbar--scrolled {
+  background-color: rgba(8, 39, 25, 0.98);
+  border-bottom-color: rgba(217, 182, 108, 0.45);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.48);
 }
 
 .navbar__inner {
@@ -17,6 +43,11 @@
   justify-content: space-between;
   gap: 1.25rem;
   min-height: 74px;
+  transition: min-height 240ms ease;
+}
+
+.navbar--scrolled .navbar__inner {
+  min-height: 64px;
 }
 
 .navbar__brand {
@@ -113,15 +144,27 @@
 }
 
 .navbar__mobile {
+  display: grid;
+  grid-template-rows: 0fr;
   background-color: var(--color-pine-950);
-  border-top: 1px solid rgba(217, 182, 108, 0.2);
-  padding-block: 1.25rem;
+  border-top: 1px solid transparent;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease;
+}
+
+.navbar__mobile--open {
+  grid-template-rows: 1fr;
+  border-top-color: rgba(217, 182, 108, 0.2);
+}
+
+.navbar__mobile-clip {
+  overflow: hidden;
 }
 
 .navbar__mobile-inner {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  padding-block: 1.25rem;
 }
 
 .navbar__mobile-link {
@@ -244,14 +287,56 @@
   }
 }
 
+.snowfall__star {
+  position: absolute;
+  color: var(--color-gold-400);
+  font-size: 0.9rem;
+  animation: star-twinkle 3.2s ease-in-out infinite alternate;
+  text-shadow: 0 0 10px rgba(217, 182, 108, 0.85);
+}
+
+@keyframes star-twinkle {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.85) rotate(0deg);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1.18) rotate(12deg);
+  }
+}
+
 .hero__garland {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 48px;
+  height: 58px;
   z-index: 1;
   pointer-events: none;
+}
+
+.garland-bauble {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: bauble-sway 4.4s ease-in-out infinite alternate;
+}
+
+.garland-bauble--2 {
+  animation-delay: 1.1s;
+}
+
+.garland-bauble--3 {
+  animation-delay: 2.2s;
+}
+
+@keyframes bauble-sway {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
 }
 
 .garland-bulb {
@@ -293,14 +378,27 @@
 }
 
 .festive-divider__line {
-  width: 56px;
+  width: 64px;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
 }
 
+.festive-divider__holly {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.festive-divider__berry {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-crimson-700);
+}
+
 .festive-divider__star {
   color: var(--color-gold-500);
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1;
 }
 
@@ -673,6 +771,8 @@
    Experience Dark Pine Band
    ========================================================================== */
 .experience-band {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, var(--color-pine-950) 0%, var(--color-pine-900) 60%, #154e33 100%);
   color: var(--color-cream-100);
   padding-block: clamp(3.75rem, 6vw, 5.25rem);
@@ -680,7 +780,28 @@
   border-bottom: 2px solid var(--color-gold-500);
 }
 
+.experience-band__pine {
+  position: absolute;
+  width: 150px;
+  color: #1f6c47;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.experience-band__pine--left {
+  top: -16px;
+  left: -24px;
+}
+
+.experience-band__pine--right {
+  bottom: -16px;
+  right: -24px;
+  transform: rotate(180deg);
+}
+
 .experience-band__inner {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: clamp(2rem, 4vw, 3.5rem);
@@ -844,14 +965,30 @@
   height: 20px;
   color: var(--color-gold-600);
   flex-shrink: 0;
-  transition: transform 200ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .faq-item--open .faq-item__chevron {
   transform: rotate(180deg);
 }
 
+.faq-item__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.faq-item--open .faq-item__panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
 .faq-item__answer {
+  overflow: hidden;
+}
+
+.faq-item__answer p {
   padding: 0 0.25rem 1.2rem;
   color: var(--color-ink-700);
   font-size: 0.94rem;
@@ -865,6 +1002,7 @@
 }
 
 .cta-box {
+  position: relative;
   background-color: var(--color-crimson-700);
   color: var(--color-cream-50);
   border: 1.5px solid rgba(217, 182, 108, 0.6);
@@ -874,8 +1012,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.85rem;
   box-shadow: var(--shadow-cta);
+}
+
+.cta-box__ornament {
+  width: 34px;
+  height: 40px;
+  color: var(--color-gold-400);
 }
 
 .cta-box__title {
@@ -1080,7 +1224,7 @@
 }
 
 /* ==========================================================================
-   Registration Notice Modal
+   Registration Notice Modal & Animations
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
@@ -1092,6 +1236,11 @@
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
+  animation: modal-fade-in 220ms ease forwards;
+}
+
+.modal-backdrop--closing {
+  animation: modal-fade-out 220ms ease forwards;
 }
 
 .modal-card {
@@ -1105,6 +1254,57 @@
   border-radius: var(--radius-lg);
   padding: 2rem;
   box-shadow: 0 26px 60px -20px rgba(0, 0, 0, 0.55);
+  animation: modal-pop-in 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-card--closing {
+  animation: modal-pop-out 220ms ease forwards;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modal-pop-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+.modal-card__header-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.4rem;
+}
+
+.modal-card__ornament {
+  width: 20px;
+  height: 24px;
+  color: var(--color-crimson-700);
+  flex-shrink: 0;
 }
 
 .modal-card__close {
@@ -1120,6 +1320,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.modal-card__close:hover {
+  transform: rotate(90deg);
+  background-color: var(--color-cream-200);
 }
 
 .modal-card__close svg {
@@ -1132,7 +1338,6 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-crimson-700);
-  margin-bottom: 0.4rem;
 }
 
 .modal-card__title {
@@ -1249,5 +1454,73 @@
 
   .footer__links {
     align-items: flex-start;
+  }
+}
+
+/* ==========================================================================
+   Hero Staggered Entrance & Desktop-Only Scroll Animations
+   ========================================================================== */
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__badge {
+    animation: hero-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero__title {
+    animation: hero-fade-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+
+  .hero__subtitle {
+    animation: hero-fade-up 580ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+  }
+
+  .hero__lead {
+    animation: hero-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+  }
+
+  .hero__facts {
+    animation: hero-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 290ms both;
+  }
+
+  .hero__cta-group {
+    animation: hero-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+  }
+}
+
+/* Scroll reveal ONLY on desktop (1024px+) */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .scroll-reveal {
+    opacity: 0;
+    transition:
+      opacity 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .scroll-reveal--up {
+    transform: translateY(28px);
+  }
+
+  .scroll-reveal--left {
+    transform: translateX(-28px);
+  }
+
+  .scroll-reveal--right {
+    transform: translateX(28px);
+  }
+
+  .scroll-reveal--visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }

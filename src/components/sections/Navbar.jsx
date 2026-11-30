@@ -1,17 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EVENT_INFO, NAV_LINKS } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon, UsmCrest } from '../ui/Icons';
 
 export function Navbar({ onRegisterClick }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleLinkClick = () => {
     setMenuOpen(false);
   };
 
   return (
-    <header className="navbar">
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
       <div className="container navbar__inner">
         <a href="#inicio" className="navbar__brand" aria-label={EVENT_INFO.title}>
           <UsmCrest className="navbar__crest" />
@@ -50,8 +58,8 @@ export function Navbar({ onRegisterClick }) {
         </div>
       </div>
 
-      {menuOpen && (
-        <div className="navbar__mobile">
+      <div className={`navbar__mobile ${menuOpen ? 'navbar__mobile--open' : ''}`}>
+        <div className="navbar__mobile-clip">
           <div className="container navbar__mobile-inner">
             {NAV_LINKS.map((link) => (
               <a
@@ -75,7 +83,7 @@ export function Navbar({ onRegisterClick }) {
             </Button>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

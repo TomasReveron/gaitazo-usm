@@ -1,6 +1,7 @@
 import { EVENT_INFO, HERO_HIGHLIGHTS } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { EditorialCard } from '../ui/EditorialCard';
+import { ScrollReveal } from '../ui/ScrollReveal';
 import { SectionHeader } from '../ui/SectionHeader';
 import { CanopyDiagram } from './CanopyDiagram';
 
@@ -9,7 +10,7 @@ export function BrandParticipation({ onRegisterClick }) {
     <section id="espacio" className="section section--cream">
       <div className="container">
         <div className="brand-split">
-          <div className="brand-split__copy">
+          <ScrollReveal variant="left" className="brand-split__copy">
             <SectionHeader
               id="espacio-titulo"
               title="¿Quieres participar con tu marca?"
@@ -17,11 +18,13 @@ export function BrandParticipation({ onRegisterClick }) {
             />
 
             <div className="highlights-grid">
-              {HERO_HIGHLIGHTS.map((item) => (
-                <EditorialCard key={item.id} className="highlight-card">
-                  <span className="highlight-card__value">{item.value}</span>
-                  <span className="highlight-card__label">{item.label}</span>
-                </EditorialCard>
+              {HERO_HIGHLIGHTS.map((item, idx) => (
+                <ScrollReveal key={item.id} variant="up" delay={idx * 90}>
+                  <EditorialCard className="highlight-card">
+                    <span className="highlight-card__value">{item.value}</span>
+                    <span className="highlight-card__label">{item.label}</span>
+                  </EditorialCard>
+                </ScrollReveal>
               ))}
             </div>
 
@@ -36,11 +39,11 @@ export function BrandParticipation({ onRegisterClick }) {
                 Registrar mi emprendimiento
               </Button>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="brand-split__visual">
+          <ScrollReveal variant="right" delay={140} className="brand-split__visual">
             <CanopyDiagram />
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

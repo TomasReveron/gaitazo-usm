@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { FAQ_ITEMS, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { Button } from '../ui/Button';
-import { Icon } from '../ui/Icons';
+import { Icon, OrnamentIcon } from '../ui/Icons';
+import { ScrollReveal } from '../ui/ScrollReveal';
 import { SectionHeader } from '../ui/SectionHeader';
 
 export function FaqAndContact({ onRegisterClick }) {
@@ -14,7 +15,7 @@ export function FaqAndContact({ onRegisterClick }) {
   return (
     <section id="contacto" className="section section--cream-alt">
       <div className="container faq-split">
-        <div className="faq-split__questions">
+        <ScrollReveal variant="left" className="faq-split__questions">
           <SectionHeader id="faq-titulo" title="Preguntas Frecuentes" />
 
           <div className="faq-list">
@@ -35,22 +36,29 @@ export function FaqAndContact({ onRegisterClick }) {
                     <span>{item.question}</span>
                     <Icon name="chevron-down" className="faq-item__chevron" />
                   </button>
-                  {isOpen && (
-                    <div
-                      id={`faq-panel-${item.id}`}
-                      className="faq-item__answer"
-                    >
+                  <div
+                    id={`faq-panel-${item.id}`}
+                    className="faq-item__panel"
+                    aria-hidden={!isOpen}
+                  >
+                    <div className="faq-item__answer">
                       <p>{item.answer}</p>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
 
-        <aside className="faq-split__aside" aria-label="Reserva y contactos de +Usemistas">
-          <div className="cta-box">
+        <ScrollReveal
+          as="aside"
+          variant="right"
+          delay={120}
+          className="faq-split__aside"
+        >
+          <div className="cta-box" aria-label="Reserva de espacio">
+            <OrnamentIcon className="cta-box__ornament" />
             <h3 className="cta-box__title">Reserva tu puesto hoy</h3>
             <p className="cta-box__desc">
               Asegura la presencia de tu emprendimiento frente a la comunidad de la Universidad Santa María.
@@ -60,7 +68,7 @@ export function FaqAndContact({ onRegisterClick }) {
             </Button>
           </div>
 
-          <div className="finance-box">
+          <div className="finance-box" aria-label="Contactos directos de +Usemistas">
             <h3 className="finance-box__title">Contacto directo · +Usemistas</h3>
             <p className="finance-box__desc">
               ¿Tienes dudas sobre el espacio, disponibilidad eléctrica o proceso de pago? Escríbenos por WhatsApp y cualquiera de nuestro equipo te atenderá:
@@ -87,7 +95,7 @@ export function FaqAndContact({ onRegisterClick }) {
               ))}
             </ul>
           </div>
-        </aside>
+        </ScrollReveal>
       </div>
     </section>
   );
