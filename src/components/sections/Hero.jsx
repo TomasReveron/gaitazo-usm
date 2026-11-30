@@ -51,6 +51,15 @@ export function Hero({ onRegisterClick }) {
             Ver espacios disponibles
           </Button>
         </div>
+
+        <a href="#patrocinadores" className="hero__sponsor">
+          <span className="hero__sponsor-label">Patrocinador principal</span>
+          <span className="hero__sponsor-divider" aria-hidden="true" />
+          <span className="hero__sponsor-logo-pill">
+            <Icon name="sparkles" className="hero__sponsor-icon" />
+            <span>{EVENT_INFO.mainSponsor}</span>
+          </span>
+        </a>
       </div>
     </section>
   );

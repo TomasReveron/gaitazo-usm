@@ -5,6 +5,7 @@ export const EVENT_INFO = {
   venue: 'Plaza Central de la Universidad Santa María',
   shortVenue: 'Plaza Central USM',
   schedule: '12:00 p. m. a 7:30 p. m.',
+  mainSponsor: 'Polar',
   expectedAttendees: '500+',
   welcomeCopy:
     '¡Holaaa, usemista! Este diciembre nos vemos en la Plaza Central para celebrar juntos el cierre de año de la Universidad Santa María. Ven con tus panas, descubre los emprendimientos de nuestra comunidad y quédate a bailar. ¡Nuestros DJs ponen la música y tú traes los pasos!',
@@ -31,13 +32,19 @@ export const HERO_HIGHLIGHTS = [
   { id: 'canopy', value: 'Toldos 3 × 3 m', label: 'Hasta 3 emprendimientos por toldo' },
 ];
 
-export const SPONSORS = [
-  { id: 'sponsor-1', name: 'Patrocinador 1', status: 'Logo por confirmar' },
-  { id: 'sponsor-2', name: 'Patrocinador 2', status: 'Logo por confirmar' },
-  { id: 'sponsor-3', name: 'Patrocinador 3', status: 'Logo por confirmar' },
-  { id: 'sponsor-4', name: 'Patrocinador 4', status: 'Logo por confirmar' },
-  { id: 'sponsor-5', name: 'Patrocinador 5', status: 'Logo por confirmar' },
-  { id: 'sponsor-6', name: 'Patrocinador 6', status: 'Logo por confirmar' },
+export const MAIN_SPONSOR = {
+  id: 'polar',
+  name: 'Polar',
+  badge: 'Patrocinador Principal',
+  description: 'Acompañando el cierre de año y el talento emprendedor de la comunidad usemista.',
+  status: 'Logo oficial por confirmar',
+};
+
+export const CAROUSEL_SPONSORS = [
+  { id: 'pepsi', name: 'Pepsi', status: 'Logo por confirmar' },
+  { id: 'kabal', name: 'Kabal', status: 'Logo por confirmar' },
+  { id: 'deliburger', name: 'Deliburger', status: 'Logo por confirmar' },
+  { id: 'proximo', name: 'Próximo aliado', status: 'Espacio disponible' },
 ];
 
 export const CANOPY_ZONES = [
