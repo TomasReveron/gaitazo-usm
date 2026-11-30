@@ -1,0 +1,285 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Application: Bazar Navideño USM (bazar-navideno-usm)
+    // Database Edition: Standard (nam5)
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: registrations
+    // Document ID: {registrationId} (1..128 chars)
+    // Fields:
+    //   - firstName: string (required, trimmed 1..80 chars) - Applicant's first name (PII)
+    //   - lastName: string (required, trimmed 1..80 chars) - Applicant's last name (PII)
+    //   - cedula: string (required, trimmed 4..25 chars) - National ID (PII)
+    //   - whatsapp: string (required, trimmed 7..30 chars) - WhatsApp phone number (PII)
+    //   - brandName: string (required, trimmed 1..120 chars) - Entrepreneur brand name
+    //   - category: string (required, enum: ['comida', 'bebidas', 'ropa', 'artesania', 'regalos', 'otro'])
+    //   - products: string (required, trimmed 1..1000 chars) - Products offered at the bazaar
+    //   - tableWidthCm: number (required, > 0 && <= 500) - Table width in centimeters
+    //   - tableDepthCm: number (required, > 0 && <= 500) - Table depth in centimeters
+    //   - equipment: string (required, 0..500 chars) - Equipment brought to the booth
+    //   - needsElectricity: bool (required) - Whether electrical power is required
+    //   - electricityDetails: string (required, 0..500 chars) - Details of equipment needing power
+    //   - foodPrepMode: string (required, enum: ['no_aplica', 'lista', 'en_lugar'])
+    //   - status: string (required; MUST be 'recibida' on create; admin update enum:
+    //       ['recibida', 'en_revision', 'espacio_confirmado', 'pendiente_pago', 'pago_verificado', 'rechazada', 'cancelada'])
+    //   - createdAt: timestamp (required, immutable; MUST equal request.time on create)
+    //
+    // Collection: paymentSubmissions
+    // Document ID: {submissionId} (1..128 chars)
+    // Fields:
+    //   - registrationId: string (required, trimmed 1..128 chars) - Linked registration document ID
+    //   - brandName: string (required, trimmed 1..120 chars) - Entrepreneur brand name
+    //   - paymentMethod: string (required, trimmed 1..60 chars) - Payment method used
+    //   - bank: string (required, 0..100 chars) - Issuing/receiving bank name
+    //   - referenceNumber: string (required, trimmed 1..60 chars) - Payment reference number (sensitive)
+    //   - amountBs: number (required, > 0 && <= 100000000) - Amount paid in Bolívares
+    //   - payerPhone: string (required, 0..30 chars) - Payer phone number (PII)
+    //   - status: string (required; MUST be 'pendiente' on create; admin update enum:
+    //       ['pendiente', 'en_revision', 'verificado', 'aprobado', 'rechazado', 'anulado'])
+    //   - createdAt: timestamp (required, immutable; MUST equal request.time on create)
+    //
+    // Collection: config
+    // Document ID: {docId} (1..128 chars, e.g., 'event', 'payment')
+    // Fields:
+    //   - Public event configuration or payment instructions (map, 1..30 keys, non-PII)
+    //   - updatedAt: timestamp (optional)
+    //
+    // Collection: admins
+    // Document ID: {uid} matching Firebase Auth UID of an organizer admin
+    // Fields:
+    //   - Admin allowlist marker document; provisioned strictly via Firebase Console / Admin SDK.
+    //
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource by UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user is a verified organizer admin
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Validate that all required fields exist
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate string length (allows empty strings when minLen == 0)
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate non-empty string length after trimming whitespace
+    function validTrimmedStringLength(data, field, minTrimLen, maxLen) {
+      return data[field] is string &&
+        data[field].trim().size() >= minTrimLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate that a numeric field is positive and within an upper bound (rejects <= 0, NaN, overflow)
+    function isPositiveInRange(data, field, maxVal) {
+      return data[field] is number &&
+        data[field] > 0 &&
+        data[field] <= maxVal;
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidRegistration(data) {
+      let allowedFields = [
+        'firstName',
+        'lastName',
+        'cedula',
+        'whatsapp',
+        'brandName',
+        'category',
+        'products',
+        'tableWidthCm',
+        'tableDepthCm',
+        'equipment',
+        'needsElectricity',
+        'electricityDetails',
+        'foodPrepMode',
+        'status',
+        'createdAt'
+      ];
+      let validCategories = ['comida', 'bebidas', 'ropa', 'artesania', 'regalos', 'otro'];
+      let validFoodPrepModes = ['no_aplica', 'lista', 'en_lugar'];
+      let validStatuses = [
+        'recibida',
+        'en_revision',
+        'espacio_confirmado',
+        'pendiente_pago',
+        'pago_verificado',
+        'rechazada',
+        'cancelada'
+      ];
+
+      return hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        validTrimmedStringLength(data, 'firstName', 1, 80) &&
+        validTrimmedStringLength(data, 'lastName', 1, 80) &&
+        validTrimmedStringLength(data, 'cedula', 4, 25) &&
+        validTrimmedStringLength(data, 'whatsapp', 7, 30) &&
+        validTrimmedStringLength(data, 'brandName', 1, 120) &&
+        data.category is string &&
+        data.category in validCategories &&
+        validTrimmedStringLength(data, 'products', 1, 1000) &&
+        isPositiveInRange(data, 'tableWidthCm', 500) &&
+        isPositiveInRange(data, 'tableDepthCm', 500) &&
+        validStringLength(data, 'equipment', 0, 500) &&
+        data.needsElectricity is bool &&
+        validStringLength(data, 'electricityDetails', 0, 500) &&
+        data.foodPrepMode is string &&
+        data.foodPrepMode in validFoodPrepModes &&
+        data.status is string &&
+        data.status in validStatuses &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPaymentSubmission(data) {
+      let allowedFields = [
+        'registrationId',
+        'brandName',
+        'paymentMethod',
+        'bank',
+        'referenceNumber',
+        'amountBs',
+        'payerPhone',
+        'status',
+        'createdAt'
+      ];
+      let validStatuses = [
+        'pendiente',
+        'en_revision',
+        'verificado',
+        'aprobado',
+        'rechazado',
+        'anulado'
+      ];
+
+      return hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        validTrimmedStringLength(data, 'registrationId', 1, 128) &&
+        validTrimmedStringLength(data, 'brandName', 1, 120) &&
+        validTrimmedStringLength(data, 'paymentMethod', 1, 60) &&
+        validStringLength(data, 'bank', 0, 100) &&
+        validTrimmedStringLength(data, 'referenceNumber', 1, 60) &&
+        isPositiveInRange(data, 'amountBs', 100000000) &&
+        validStringLength(data, 'payerPhone', 0, 30) &&
+        data.status is string &&
+        data.status in validStatuses &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidConfig(data) {
+      return data is map &&
+        data.keys().size() > 0 &&
+        data.keys().size() <= 30 &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Entrepreneur booth applications (contains PII: cédula, WhatsApp, personal names)
+    match /registrations/{registrationId} {
+      // Public users MUST NOT read or list registrations; only organizer admins may
+      allow read: if isAdmin();
+
+      // Public users may create a new registration strictly starting at 'recibida'
+      allow create: if registrationId.size() <= 128 &&
+        isValidRegistration(request.resource.data) &&
+        request.resource.data.status == 'recibida' &&
+        request.resource.data.createdAt == request.time;
+
+      // Only organizer admins may update registrations; createdAt is immutable
+      allow update: if isAdmin() &&
+        isValidRegistration(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+
+      // Only organizer admins may delete registrations
+      allow delete: if isAdmin();
+    }
+
+    // Payment reference submissions (contains sensitive bank references and payer phones)
+    match /paymentSubmissions/{submissionId} {
+      // Public users MUST NOT read or list payment submissions; only organizer admins may
+      allow read: if isAdmin();
+
+      // Public users may create a payment submission strictly starting at 'pendiente'
+      allow create: if submissionId.size() <= 128 &&
+        isValidPaymentSubmission(request.resource.data) &&
+        request.resource.data.status == 'pendiente' &&
+        request.resource.data.createdAt == request.time;
+
+      // Only organizer admins may update payment submissions; createdAt is immutable
+      allow update: if isAdmin() &&
+        isValidPaymentSubmission(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+
+      // Only organizer admins may delete payment submissions
+      allow delete: if isAdmin();
+    }
+
+    // Public event settings (e.g., confirmed date, public payment instructions)
+    match /config/{docId} {
+      // Public single-document fetch allowed; listing restricted to organizer admins
+      allow get: if true;
+      allow list: if isAdmin();
+
+      // Only organizer admins may create, update, or delete config documents
+      allow create: if docId.size() <= 128 &&
+        isAdmin() &&
+        isValidConfig(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Organizer admin allowlist (managed strictly via Firebase Console / Admin SDK)
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // Default deny catch-all for any unmatched collections or subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
