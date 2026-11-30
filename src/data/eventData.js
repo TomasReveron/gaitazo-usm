@@ -5,7 +5,7 @@ export const EVENT_INFO = {
   venue: 'Plaza Central de la Universidad Santa María',
   shortVenue: 'Plaza Central USM',
   schedule: '12:00 p. m. a 7:30 p. m.',
-  mainSponsor: 'Polar',
+  mainSponsor: 'Empresas Polar',
   expectedAttendees: '500+',
   welcomeCopy:
     '¡Holaaa, usemista! Este diciembre nos vemos en la Plaza Central para celebrar juntos el cierre de año de la Universidad Santa María. Ven con tus panas, descubre los emprendimientos de nuestra comunidad y quédate a bailar. ¡Nuestros DJs ponen la música y tú traes los pasos!',
@@ -34,7 +34,7 @@ export const HERO_HIGHLIGHTS = [
 
 export const MAIN_SPONSOR = {
   id: 'polar',
-  name: 'Polar',
+  name: 'Empresas Polar',
   badge: 'Patrocinador Principal',
   description: 'Acompañando el cierre de año y el talento emprendedor de la comunidad usemista.',
   status: 'Logo oficial por confirmar',
