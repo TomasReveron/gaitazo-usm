@@ -44,7 +44,6 @@ export function Countdown({ targetDateIso }) {
           </div>
         ))}
       </div>
-      <span className="countdown__note">Cuenta regresiva tentativa · Fecha exacta por confirmar</span>
     </div>
   );
 }
