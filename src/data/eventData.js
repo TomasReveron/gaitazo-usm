@@ -9,7 +9,7 @@ export const EVENT_INFO = {
   mainSponsor: 'Empresas Polar',
   expectedAttendees: '500+',
   brandPitch:
-    'Trae tus productos al bazar y dale a la comunidad usemista la oportunidad de conocerte y comprarte ese día. Esperamos recibir a más de 500 estudiantes de todas las facultades.',
+    'Trae tus productos al bazar y dale a la comunidad usemista la oportunidad de conocerte y comprarte ese día.',
   canopyDescription:
     'La inscripción incluye un espacio bajo un toldo compartido de 3 × 3 metros. Tenemos previsto ubicar hasta tres emprendimientos por toldo, según las medidas de cada puesto. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
   canopyExtras:
