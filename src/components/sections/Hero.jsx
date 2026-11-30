@@ -32,6 +32,8 @@ export function Hero({ onRegisterClick }) {
         <h1 className="hero__title">{EVENT_INFO.title}</h1>
         <p className="hero__subtitle">{EVENT_INFO.subtitle}</p>
 
+        <Countdown targetDateIso={EVENT_INFO.targetDateIso} />
+
         <div className="hero__facts" role="list" aria-label="Datos clave del evento">
           <div className="hero__fact" role="listitem">
             <Icon name="map-pin" className="hero__fact-icon" />
@@ -42,8 +44,6 @@ export function Hero({ onRegisterClick }) {
             <span>De {EVENT_INFO.schedule}</span>
           </div>
         </div>
-
-        <Countdown targetDateIso={EVENT_INFO.targetDateIso} />
 
         <p className="hero__cta-prompt">{EVENT_INFO.ctaPrompt}</p>
 
