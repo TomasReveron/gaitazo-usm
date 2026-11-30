@@ -1,7 +1,14 @@
 import { EVENT_INFO, NAV_LINKS, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { Icon, PineBranchDecor, UsmCrest } from '../ui/Icons';
 
-export function Footer() {
+export function Footer({ onNavigateHome }) {
+  const handleLinkClick = (event, href) => {
+    if (window.location.pathname === '/registro' && onNavigateHome) {
+      event.preventDefault();
+      onNavigateHome(href);
+    }
+  };
+
   return (
     <footer className="footer">
       <PineBranchDecor className="footer__pine footer__pine--left" />
@@ -23,7 +30,11 @@ export function Footer() {
         <div className="footer__links">
           <nav className="footer__nav" aria-label="Navegación del pie de página">
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href}>
+              <a
+                key={link.href}
+                href={`/${link.href}`}
+                onClick={(e) => handleLinkClick(e, link.href)}
+              >
                 {link.label}
               </a>
             ))}

@@ -3,7 +3,7 @@ import { EVENT_INFO, NAV_LINKS } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon, UsmCrest } from '../ui/Icons';
 
-export function Navbar({ onRegisterClick }) {
+export function Navbar({ isRegistrationPage = false, onRegisterClick, onNavigateHome }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -14,14 +14,23 @@ export function Navbar({ onRegisterClick }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleLinkClick = () => {
+  const handleLinkClick = (event, href) => {
     setMenuOpen(false);
+    if (isRegistrationPage && onNavigateHome) {
+      event.preventDefault();
+      onNavigateHome(href);
+    }
   };
 
   return (
     <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
       <div className="container navbar__inner">
-        <a href="#inicio" className="navbar__brand" aria-label={EVENT_INFO.title}>
+        <a
+          href="/#inicio"
+          className="navbar__brand"
+          aria-label={EVENT_INFO.title}
+          onClick={(e) => handleLinkClick(e, '#inicio')}
+        >
           <UsmCrest className="navbar__crest" />
           <div className="navbar__brand-text">
             <span className="navbar__title">{EVENT_INFO.title}</span>
@@ -31,7 +40,12 @@ export function Navbar({ onRegisterClick }) {
 
         <nav className="navbar__nav" aria-label="Navegación principal">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="navbar__link">
+            <a
+              key={link.href}
+              href={`/${link.href}`}
+              className="navbar__link"
+              onClick={(e) => handleLinkClick(e, link.href)}
+            >
               {link.label}
             </a>
           ))}
@@ -64,9 +78,9 @@ export function Navbar({ onRegisterClick }) {
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={`/${link.href}`}
                 className="navbar__mobile-link"
-                onClick={handleLinkClick}
+                onClick={(e) => handleLinkClick(e, link.href)}
               >
                 {link.label}
               </a>
