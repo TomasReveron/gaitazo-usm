@@ -17,8 +17,24 @@ const RegistrationPage = lazy(() =>
   }))
 );
 
+const BoothPassPage = lazy(() =>
+  import('./components/pages/BoothPassPage').then((m) => ({
+    default: m.BoothPassPage,
+  }))
+);
+
+const AdminPage = lazy(() =>
+  import('./components/pages/AdminPage').then((m) => ({
+    default: m.AdminPage,
+  }))
+);
+
 function getNormalizedPath() {
-  return window.location.pathname === '/registro' ? '/registro' : '/';
+  const path = window.location.pathname;
+  if (path === '/registro' || path === '/puesto' || path === '/admin') {
+    return path;
+  }
+  return '/';
 }
 
 function App() {
@@ -59,6 +75,44 @@ function App() {
     }, isAlreadyHome ? 0 : 80);
   }, []);
 
+  const renderPage = () => {
+    if (route === '/registro') {
+      return (
+        <Suspense fallback={<div className="reg-loading">Cargando formulario...</div>}>
+          <RegistrationPage onNavigateHome={navigateHome} />
+        </Suspense>
+      );
+    }
+
+    if (route === '/puesto') {
+      return (
+        <Suspense fallback={<div className="reg-loading">Cargando tu pase...</div>}>
+          <BoothPassPage onNavigateHome={navigateHome} />
+        </Suspense>
+      );
+    }
+
+    if (route === '/admin') {
+      return (
+        <Suspense fallback={<div className="reg-loading">Cargando panel...</div>}>
+          <AdminPage onNavigateHome={navigateHome} />
+        </Suspense>
+      );
+    }
+
+    return (
+      <>
+        <Hero onRegisterClick={navigateToRegistro} />
+        <BrandParticipation onRegisterClick={navigateToRegistro} />
+        <BazaarCategories />
+        <ExperienceBanner onRegisterClick={navigateToRegistro} />
+        <SponsorsSection />
+        <RegistrationSteps />
+        <FaqAndContact onRegisterClick={navigateToRegistro} />
+      </>
+    );
+  };
+
   return (
     <>
       <a href="#contenido-principal" className="skip-link">
@@ -67,28 +121,12 @@ function App() {
 
       <ScrollProgress />
       <Navbar
-        isRegistrationPage={route === '/registro'}
+        isSubPage={route !== '/'}
         onRegisterClick={navigateToRegistro}
         onNavigateHome={navigateHome}
       />
 
-      <main id="contenido-principal">
-        {route === '/registro' ? (
-          <Suspense fallback={<div className="reg-loading">Cargando formulario...</div>}>
-            <RegistrationPage onNavigateHome={navigateHome} />
-          </Suspense>
-        ) : (
-          <>
-            <Hero onRegisterClick={navigateToRegistro} />
-            <BrandParticipation onRegisterClick={navigateToRegistro} />
-            <BazaarCategories />
-            <ExperienceBanner onRegisterClick={navigateToRegistro} />
-            <SponsorsSection />
-            <RegistrationSteps />
-            <FaqAndContact onRegisterClick={navigateToRegistro} />
-          </>
-        )}
-      </main>
+      <main id="contenido-principal">{renderPage()}</main>
 
       <Footer onNavigateHome={navigateHome} />
     </>

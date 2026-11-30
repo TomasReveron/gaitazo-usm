@@ -2437,3 +2437,357 @@
     text-align: left;
   }
 }
+
+/* ==========================================================================
+   Booth Pass (/puesto) & Admin Panel (/admin)
+   ========================================================================== */
+.pass-container {
+  max-width: 920px;
+}
+
+.pass-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.pass-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: center;
+  opacity: 0.55;
+}
+
+.pass-step--done {
+  opacity: 1;
+}
+
+.pass-step__dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background-color: var(--color-cream-200);
+  border: 1.5px solid rgba(13, 59, 38, 0.25);
+  color: var(--color-pine-900);
+}
+
+.pass-step--done .pass-step__dot {
+  background-color: var(--color-pine-900);
+  border-color: var(--color-gold-500);
+  color: var(--color-cream-50);
+}
+
+.pass-step__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-pine-900);
+}
+
+.pass-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+.pass-card--center {
+  align-items: center;
+  text-align: center;
+}
+
+.pass-card__title {
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  color: var(--color-crimson-700);
+}
+
+.pass-card__lead {
+  color: var(--color-ink-700);
+  max-width: 58ch;
+  font-size: 0.96rem;
+}
+
+.pass-pay-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.bank-box {
+  background-color: var(--color-cream-100);
+  border: 1.5px solid rgba(197, 155, 72, 0.55);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bank-box__logo {
+  width: min(100%, 260px);
+  height: auto;
+}
+
+.bank-box__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.bank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(197, 155, 72, 0.25);
+  font-size: 0.92rem;
+}
+
+.bank-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.bank-row span {
+  color: var(--color-ink-700);
+}
+
+.bank-row__val {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.bank-row strong {
+  color: var(--color-pine-900);
+}
+
+.bank-row--amount strong {
+  color: var(--color-crimson-700);
+  font-size: 1.08rem;
+}
+
+.copy-chip {
+  border: 1px solid rgba(13, 59, 38, 0.22);
+  background-color: #ffffff;
+  color: var(--color-pine-900);
+  border-radius: var(--radius-pill);
+  padding: 0.24rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.copy-chip:hover {
+  border-color: var(--color-crimson-700);
+  color: var(--color-crimson-700);
+}
+
+.assigned-spot-banner {
+  width: 100%;
+  background: linear-gradient(135deg, var(--color-pine-900) 0%, #154d33 100%);
+  color: var(--color-cream-50);
+  border: 1.5px solid var(--color-gold-500);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.assigned-spot-banner__eyebrow {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-gold-400);
+}
+
+.assigned-spot-banner__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 1.95rem);
+}
+
+.assigned-spot-banner__sub {
+  font-size: 0.88rem;
+  color: rgba(250, 247, 240, 0.84);
+}
+
+.pass-mini-map {
+  width: 100%;
+}
+
+.pass-footer-help {
+  margin-top: 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-ink-700);
+  font-size: 0.92rem;
+}
+
+/* Admin Panel */
+.admin-login-wrap {
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.admin-login-wrap .form-field input[type='email'],
+.admin-login-wrap .form-field input[type='password'] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--color-ink-900);
+  background-color: #ffffff;
+  border: 1.5px solid rgba(13, 59, 38, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-filter-pill {
+  border: 1px solid rgba(13, 59, 38, 0.2);
+  background-color: var(--color-cream-50);
+  color: var(--color-pine-900);
+  border-radius: var(--radius-pill);
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.admin-filter-pill--active {
+  background-color: var(--color-pine-900);
+  border-color: var(--color-pine-900);
+  color: var(--color-cream-50);
+}
+
+.admin-toolbar__actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-reg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.admin-reg-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-reg-card__cat {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-gold-600);
+}
+
+.admin-reg-card__brand {
+  font-size: 1.45rem;
+  color: var(--color-pine-900);
+}
+
+.admin-reg-card__owner {
+  font-size: 0.88rem;
+  color: var(--color-ink-700);
+}
+
+.admin-reg-card__specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.85rem;
+  padding: 0.95rem;
+  background-color: var(--color-cream-100);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(197, 155, 72, 0.35);
+}
+
+.admin-reg-card__specs span {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-ink-500);
+}
+
+.admin-reg-card__specs p {
+  font-size: 0.9rem;
+  color: var(--color-ink-900);
+}
+
+.admin-payment-box {
+  background-color: rgba(197, 155, 72, 0.14);
+  border-left: 3px solid var(--color-gold-500);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.admin-reg-card__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(197, 155, 72, 0.3);
+}
+
+.admin-assign-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.admin-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+@media (max-width: 820px) {
+  .pass-pay-layout,
+  .admin-assign-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pass-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

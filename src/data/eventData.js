@@ -163,6 +163,16 @@ export const USEMISTAS_CONTACTS = [
   },
 ];
 
+export const PAYMENT_INFO = {
+  method: 'Pago Móvil',
+  bank: 'Venezolano de Crédito',
+  bankCode: '0104',
+  phone: '0424-2078321',
+  cedula: '28.101.014',
+  amountBs: 27124,
+  amountFormatted: 'Bs. 27.124,00',
+};
+
 export const REGISTRATION_CHECKLIST = [
   'Nombre, apellido y cédula del responsable',
   'Número de WhatsApp de contacto',

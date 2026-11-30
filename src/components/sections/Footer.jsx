@@ -3,7 +3,7 @@ import { Icon, PineBranchDecor, UsmCrest } from '../ui/Icons';
 
 export function Footer({ onNavigateHome }) {
   const handleLinkClick = (event, href) => {
-    if (window.location.pathname === '/registro' && onNavigateHome) {
+    if (window.location.pathname !== '/' && onNavigateHome) {
       event.preventDefault();
       onNavigateHome(href);
     }

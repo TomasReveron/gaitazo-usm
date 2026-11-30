@@ -14,7 +14,7 @@ service cloud.firestore {
     //
     // Collection: registrations
     // Document ID: {registrationId} (1..128 chars)
-    // Fields:
+    // Fields (19 required, strict schema):
     //   - firstName: string (required, trimmed 1..80 chars) - Applicant's first name (PII)
     //   - lastName: string (required, trimmed 1..80 chars) - Applicant's last name (PII)
     //   - cedula: string (required, trimmed 4..25 chars) - National ID (PII)
@@ -29,12 +29,34 @@ service cloud.firestore {
     //   - electricityDetails: string (required, 0..500 chars) - Details of equipment needing power
     //   - foodPrepMode: string (required, enum: ['no_aplica', 'lista', 'en_lugar'])
     //   - status: string (required; MUST be 'recibida' on create; admin update enum:
-    //       ['recibida', 'en_revision', 'espacio_confirmado', 'pendiente_pago', 'pago_verificado', 'rechazada', 'cancelada'])
+    //       ['recibida', 'en_revision', 'espacio_confirmado', 'pendiente_pago', 'pago_en_revision', 'pago_verificado', 'rechazada', 'cancelada'])
+    //   - passToken: string (required, immutable once set, trimmed 16..64 chars) - Unguessable secret token linking to boothPasses/{passToken}
+    //   - assignedCanopy: string (required, 0..60 chars; MUST be '' on create) - Assigned canopy label
+    //   - assignedSpot: string (required, 0..60 chars; MUST be '' on create) - Assigned spot inside canopy
+    //   - adminNote: string (required, 0..500 chars; MUST be '' on create) - Organizer note
     //   - createdAt: timestamp (required, immutable; MUST equal request.time on create)
+    //
+    // Collection: boothPasses
+    // Document ID: {passToken} (unguessable secret token, 16..64 chars, no leading/trailing spaces)
+    // Note: Contains ZERO PII so exact-token holders can view their Digital Booth Pass and submit Step 2 payment.
+    // Fields (11 required, strict schema):
+    //   - registrationId: string (required, immutable, trimmed 1..128 chars) - Linked registration document ID
+    //   - brandName: string (required, immutable, trimmed 1..120 chars) - Entrepreneur brand name
+    //   - category: string (required, enum: ['comida', 'bebidas', 'ropa', 'artesania', 'regalos', 'otro'])
+    //   - tableWidthCm: number (required, > 0 && <= 500) - Table width in centimeters
+    //   - tableDepthCm: number (required, > 0 && <= 500) - Table depth in centimeters
+    //   - needsElectricity: bool (required) - Whether electrical power is required
+    //   - status: string (required; MUST be 'recibida' on public create; enum:
+    //       ['recibida', 'en_revision', 'espacio_confirmado', 'pendiente_pago', 'pago_en_revision', 'pago_verificado', 'rechazada', 'cancelada'];
+    //       public pass holder may ONLY transition 'espacio_confirmado' or 'pendiente_pago' -> 'pago_en_revision')
+    //   - assignedCanopy: string (required, 0..60 chars; MUST be '' on public create) - Assigned canopy label
+    //   - assignedSpot: string (required, 0..60 chars; MUST be '' on public create) - Assigned spot inside canopy
+    //   - adminNote: string (required, 0..500 chars; MUST be '' on public create; must never store PII) - Public pass note from organizers
+    //   - createdAt: timestamp (required, immutable; MUST equal request.time on public create)
     //
     // Collection: paymentSubmissions
     // Document ID: {submissionId} (1..128 chars)
-    // Fields:
+    // Fields (9 required, strict schema):
     //   - registrationId: string (required, trimmed 1..128 chars) - Linked registration document ID
     //   - brandName: string (required, trimmed 1..120 chars) - Entrepreneur brand name
     //   - paymentMethod: string (required, trimmed 1..60 chars) - Payment method used
@@ -113,6 +135,27 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
+    // Validate allowed bazaar category enum
+    function isValidBoothCategory(category) {
+      return category is string &&
+        category in ['comida', 'bebidas', 'ropa', 'artesania', 'regalos', 'otro'];
+    }
+
+    // Validate allowed registration and booth pass workflow statuses
+    function isValidBoothStatus(status) {
+      return status is string &&
+        status in [
+          'recibida',
+          'en_revision',
+          'espacio_confirmado',
+          'pendiente_pago',
+          'pago_en_revision',
+          'pago_verificado',
+          'rechazada',
+          'cancelada'
+        ];
+    }
+
     // ===============================================================
     // Domain Validators (Called in BOTH create and update rules)
     // ===============================================================
@@ -133,19 +176,13 @@ service cloud.firestore {
         'electricityDetails',
         'foodPrepMode',
         'status',
+        'passToken',
+        'assignedCanopy',
+        'assignedSpot',
+        'adminNote',
         'createdAt'
       ];
-      let validCategories = ['comida', 'bebidas', 'ropa', 'artesania', 'regalos', 'otro'];
       let validFoodPrepModes = ['no_aplica', 'lista', 'en_lugar'];
-      let validStatuses = [
-        'recibida',
-        'en_revision',
-        'espacio_confirmado',
-        'pendiente_pago',
-        'pago_verificado',
-        'rechazada',
-        'cancelada'
-      ];
 
       return hasRequiredFields(data, allowedFields) &&
         hasOnlyAllowedFields(data, allowedFields) &&
@@ -154,8 +191,7 @@ service cloud.firestore {
         validTrimmedStringLength(data, 'cedula', 4, 25) &&
         validTrimmedStringLength(data, 'whatsapp', 7, 30) &&
         validTrimmedStringLength(data, 'brandName', 1, 120) &&
-        data.category is string &&
-        data.category in validCategories &&
+        isValidBoothCategory(data.category) &&
         validTrimmedStringLength(data, 'products', 1, 1000) &&
         isPositiveInRange(data, 'tableWidthCm', 500) &&
         isPositiveInRange(data, 'tableDepthCm', 500) &&
@@ -164,8 +200,41 @@ service cloud.firestore {
         validStringLength(data, 'electricityDetails', 0, 500) &&
         data.foodPrepMode is string &&
         data.foodPrepMode in validFoodPrepModes &&
-        data.status is string &&
-        data.status in validStatuses &&
+        isValidBoothStatus(data.status) &&
+        validTrimmedStringLength(data, 'passToken', 16, 64) &&
+        validStringLength(data, 'assignedCanopy', 0, 60) &&
+        validStringLength(data, 'assignedSpot', 0, 60) &&
+        validStringLength(data, 'adminNote', 0, 500) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidBoothPass(data) {
+      let allowedFields = [
+        'registrationId',
+        'brandName',
+        'category',
+        'tableWidthCm',
+        'tableDepthCm',
+        'needsElectricity',
+        'status',
+        'assignedCanopy',
+        'assignedSpot',
+        'adminNote',
+        'createdAt'
+      ];
+
+      return hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        validTrimmedStringLength(data, 'registrationId', 1, 128) &&
+        validTrimmedStringLength(data, 'brandName', 1, 120) &&
+        isValidBoothCategory(data.category) &&
+        isPositiveInRange(data, 'tableWidthCm', 500) &&
+        isPositiveInRange(data, 'tableDepthCm', 500) &&
+        data.needsElectricity is bool &&
+        isValidBoothStatus(data.status) &&
+        validStringLength(data, 'assignedCanopy', 0, 60) &&
+        validStringLength(data, 'assignedSpot', 0, 60) &&
+        validStringLength(data, 'adminNote', 0, 500) &&
         data.createdAt is timestamp;
     }
 
@@ -220,18 +289,66 @@ service cloud.firestore {
       // Public users MUST NOT read or list registrations; only organizer admins may
       allow read: if isAdmin();
 
-      // Public users may create a new registration strictly starting at 'recibida'
-      allow create: if registrationId.size() <= 128 &&
+      // Public users may create a new registration strictly starting at 'recibida' with blank assignment fields
+      allow create: if registrationId.size() >= 1 &&
+        registrationId.size() <= 128 &&
         isValidRegistration(request.resource.data) &&
         request.resource.data.status == 'recibida' &&
+        request.resource.data.assignedCanopy == '' &&
+        request.resource.data.assignedSpot == '' &&
+        request.resource.data.adminNote == '' &&
         request.resource.data.createdAt == request.time;
 
-      // Only organizer admins may update registrations; createdAt is immutable
+      // Only organizer admins may update registrations; createdAt is strictly immutable,
+      // and passToken is immutable once present (allows one-time backfill on legacy records)
       allow update: if isAdmin() &&
         isValidRegistration(request.resource.data) &&
-        areImmutableFieldsUnchanged(['createdAt']);
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        (!('passToken' in resource.data) || request.resource.data.passToken == resource.data.passToken);
 
       // Only organizer admins may delete registrations
+      allow delete: if isAdmin();
+    }
+
+    // Non-PII Digital Booth Pass & Step 2 payment status tracker, indexed by unguessable passToken
+    match /boothPasses/{passToken} {
+      // Only someone holding the exact unguessable passToken may fetch that single pass; public listing is blocked
+      allow get: if true;
+      allow list: if isAdmin();
+
+      // Public users may create a booth pass on Step 1 submission with initial status and blank assignment fields;
+      // verified admins may also generate passes for legacy registrations
+      allow create: if passToken.size() >= 16 &&
+        passToken.size() <= 64 &&
+        passToken.trim().size() == passToken.size() &&
+        isValidBoothPass(request.resource.data) &&
+        (
+          isAdmin() ||
+          (
+            request.resource.data.status == 'recibida' &&
+            request.resource.data.assignedCanopy == '' &&
+            request.resource.data.assignedSpot == '' &&
+            request.resource.data.adminNote == '' &&
+            request.resource.data.createdAt == request.time
+          )
+        );
+
+      // Admins may update workflow status, canopy, spot, and note while preserving immutable identity/timestamp;
+      // public pass holders submitting Step 2 payment may ONLY transition status from confirmed/pending-payment to 'pago_en_revision'
+      allow update: if isValidBoothPass(request.resource.data) &&
+        (
+          (
+            isAdmin() &&
+            areImmutableFieldsUnchanged(['registrationId', 'brandName', 'createdAt'])
+          ) ||
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+            resource.data.status in ['espacio_confirmado', 'pendiente_pago'] &&
+            request.resource.data.status == 'pago_en_revision'
+          )
+        );
+
+      // Only organizer admins may delete booth passes
       allow delete: if isAdmin();
     }
 
@@ -241,7 +358,8 @@ service cloud.firestore {
       allow read: if isAdmin();
 
       // Public users may create a payment submission strictly starting at 'pendiente'
-      allow create: if submissionId.size() <= 128 &&
+      allow create: if submissionId.size() >= 1 &&
+        submissionId.size() <= 128 &&
         isValidPaymentSubmission(request.resource.data) &&
         request.resource.data.status == 'pendiente' &&
         request.resource.data.createdAt == request.time;
@@ -262,7 +380,8 @@ service cloud.firestore {
       allow list: if isAdmin();
 
       // Only organizer admins may create, update, or delete config documents
-      allow create: if docId.size() <= 128 &&
+      allow create: if docId.size() >= 1 &&
+        docId.size() <= 128 &&
         isAdmin() &&
         isValidConfig(request.resource.data);
       allow update: if isAdmin() &&

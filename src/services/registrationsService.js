@@ -1,8 +1,27 @@
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import {
+  collection,
+  doc,
+  getDoc,
+  serverTimestamp,
+  writeBatch,
+} from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
+const TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
+function generatePassToken(length = 24) {
+  const bytes = new Uint8Array(length);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => TOKEN_ALPHABET[b % TOKEN_ALPHABET.length]).join('');
+}
+
 export async function submitRegistration(values) {
-  const payload = {
+  const passToken = generatePassToken(24);
+  const regRef = doc(collection(db, 'registrations'));
+  const passRef = doc(db, 'boothPasses', passToken);
+  const now = serverTimestamp();
+
+  const registrationPayload = {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
     cedula: values.cedula.trim(),
@@ -17,9 +36,73 @@ export async function submitRegistration(values) {
     electricityDetails: values.needsElectricity ? values.electricityDetails.trim() : '',
     foodPrepMode: values.category === 'comida' ? values.foodPrepMode : 'no_aplica',
     status: 'recibida',
+    passToken,
+    assignedCanopy: '',
+    assignedSpot: '',
+    adminNote: '',
+    createdAt: now,
+  };
+
+  const passPayload = {
+    registrationId: regRef.id,
+    brandName: registrationPayload.brandName,
+    category: registrationPayload.category,
+    tableWidthCm: registrationPayload.tableWidthCm,
+    tableDepthCm: registrationPayload.tableDepthCm,
+    needsElectricity: registrationPayload.needsElectricity,
+    status: 'recibida',
+    assignedCanopy: '',
+    assignedSpot: '',
+    adminNote: '',
+    createdAt: now,
+  };
+
+  const batch = writeBatch(db);
+  batch.set(regRef, registrationPayload);
+  batch.set(passRef, passPayload);
+  await batch.commit();
+
+  return { id: regRef.id, ...registrationPayload };
+}
+
+export async function getBoothPassByToken(passToken) {
+  const cleanToken = (passToken || '').trim();
+  if (!cleanToken) return null;
+
+  const snap = await getDoc(doc(db, 'boothPasses', cleanToken));
+  if (!snap.exists()) return null;
+
+  return { passToken: snap.id, ...snap.data() };
+}
+
+export async function submitPaymentForPass({
+  passToken,
+  registrationId,
+  brandName,
+  bank,
+  referenceNumber,
+  amountBs,
+  payerPhone,
+}) {
+  const submissionRef = doc(collection(db, 'paymentSubmissions'));
+  const passRef = doc(db, 'boothPasses', passToken);
+
+  const submissionPayload = {
+    registrationId: registrationId.trim(),
+    brandName: brandName.trim(),
+    paymentMethod: 'pago_movil',
+    bank: bank.trim(),
+    referenceNumber: referenceNumber.trim(),
+    amountBs: Number(amountBs),
+    payerPhone: payerPhone.trim(),
+    status: 'pendiente',
     createdAt: serverTimestamp(),
   };
 
-  const docRef = await addDoc(collection(db, 'registrations'), payload);
-  return { id: docRef.id, ...payload };
+  const batch = writeBatch(db);
+  batch.set(submissionRef, submissionPayload);
+  batch.update(passRef, { status: 'pago_en_revision' });
+  await batch.commit();
+
+  return { id: submissionRef.id, ...submissionPayload };
 }

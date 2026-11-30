@@ -3,7 +3,7 @@ import { EVENT_INFO, NAV_LINKS } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon, UsmCrest } from '../ui/Icons';
 
-export function Navbar({ isRegistrationPage = false, onRegisterClick, onNavigateHome }) {
+export function Navbar({ isSubPage = false, onRegisterClick, onNavigateHome }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -16,7 +16,7 @@ export function Navbar({ isRegistrationPage = false, onRegisterClick, onNavigate
 
   const handleLinkClick = (event, href) => {
     setMenuOpen(false);
-    if (isRegistrationPage && onNavigateHome) {
+    if (isSubPage && onNavigateHome) {
       event.preventDefault();
       onNavigateHome(href);
     }

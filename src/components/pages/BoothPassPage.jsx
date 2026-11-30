@@ -1,0 +1,459 @@
+import { useEffect, useState } from 'react';
+import { CANOPY_ZONES, EVENT_INFO, PAYMENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
+import { getBoothPassByToken, submitPaymentForPass } from '../../services/registrationsService';
+import { Badge } from '../ui/Badge';
+import { Button } from '../ui/Button';
+import { EditorialCard } from '../ui/EditorialCard';
+import { BancoVenezolanoLogo, FestiveDivider, Icon, OrnamentIcon, PineBranchDecor } from '../ui/Icons';
+
+const STATUS_META = {
+  recibida: { label: 'Solicitud recibida', tone: 'pine', step: 1 },
+  en_revision: { label: 'En revisión', tone: 'pine', step: 1 },
+  espacio_confirmado: { label: 'Espacio aprobado · Pendiente de pago', tone: 'crimson', step: 2 },
+  pendiente_pago: { label: 'Pendiente de pago', tone: 'crimson', step: 2 },
+  pago_en_revision: { label: 'Pago enviado · En verificación', tone: 'gold-outline', step: 3 },
+  pago_verificado: { label: 'Pago verificado · Puesto confirmado', tone: 'pine', step: 4 },
+  rechazada: { label: 'No aprobada', tone: 'crimson', step: 1 },
+  cancelada: { label: 'Cancelada', tone: 'crimson', step: 1 },
+};
+
+export function BoothPassPage({ onNavigateHome }) {
+  const [passToken] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('t') || '';
+  });
+
+  const [passData, setPassData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [bank, setBank] = useState('');
+  const [payerPhone, setPayerPhone] = useState('');
+  const [referenceNumber, setReferenceNumber] = useState('');
+  const [formErrors, setFormErrors] = useState({});
+  const [submittingPayment, setSubmittingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
+  const [copiedField, setCopiedField] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchPass() {
+      if (!passToken) {
+        if (!cancelled) {
+          setLoading(false);
+          setLoadError('No se encontró un código de pase válido en este enlace.');
+        }
+        return;
+      }
+
+      try {
+        const data = await getBoothPassByToken(passToken);
+        if (cancelled) return;
+        if (!data) {
+          setLoadError('Este enlace no corresponde a un registro activo.');
+        } else {
+          setPassData(data);
+        }
+      } catch (error) {
+        console.error('Error al cargar el pase:', error);
+        if (!cancelled) {
+          setLoadError('No pudimos consultar tu estado en este momento. Inténtalo nuevamente.');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchPass();
+    return () => {
+      cancelled = true;
+    };
+  }, [passToken]);
+
+  const handleCopy = async (label, value) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(label);
+      window.setTimeout(() => setCopiedField(''), 1800);
+    } catch {
+      // Clipboard blocked in non-HTTPS contexts
+    }
+  };
+
+  const handlePaymentSubmit = async (event) => {
+    event.preventDefault();
+    setPaymentError('');
+
+    const nextErrors = {};
+    if (!bank.trim()) nextErrors.bank = 'Indica el banco desde donde realizaste el Pago Móvil.';
+    if (payerPhone.trim().length < 7) nextErrors.payerPhone = 'Ingresa el teléfono pagador.';
+    if (referenceNumber.trim().length < 4) {
+      nextErrors.referenceNumber = 'Ingresa el número de referencia de la operación.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFormErrors(nextErrors);
+      return;
+    }
+
+    setSubmittingPayment(true);
+    try {
+      await submitPaymentForPass({
+        passToken: passData.passToken,
+        registrationId: passData.registrationId,
+        brandName: passData.brandName,
+        bank,
+        referenceNumber,
+        amountBs: PAYMENT_INFO.amountBs,
+        payerPhone,
+      });
+      setPassData((prev) => ({ ...prev, status: 'pago_en_revision' }));
+    } catch (error) {
+      console.error('Error al registrar pago:', error);
+      setPaymentError(
+        'No pudimos registrar tu referencia en este momento. Intenta de nuevo o escríbenos por WhatsApp.'
+      );
+    } finally {
+      setSubmittingPayment(false);
+    }
+  };
+
+  const meta = STATUS_META[passData?.status] || STATUS_META.recibida;
+  const canPay =
+    passData &&
+    (passData.status === 'espacio_confirmado' || passData.status === 'pendiente_pago');
+
+  return (
+    <div className="reg-page">
+      <section className="reg-hero">
+        <PineBranchDecor className="reg-hero__pine reg-hero__pine--left" />
+        <PineBranchDecor className="reg-hero__pine reg-hero__pine--right" />
+
+        <div className="container reg-hero__inner">
+          <button
+            type="button"
+            className="reg-back-link"
+            onClick={() => onNavigateHome('#inicio')}
+          >
+            ← Volver al inicio
+          </button>
+
+          <Badge tone="gold-outline">
+            <Icon name="sparkles" className="reg-hero__badge-icon" />
+            <span>{EVENT_INFO.title} · Portal de tu Emprendimiento</span>
+          </Badge>
+
+          <h1 className="reg-hero__title">
+            {passData ? passData.brandName : 'Estado de tu postulación'}
+          </h1>
+          <p className="reg-hero__desc">
+            Sigue el avance de tu registro, realiza tu Pago Móvil una vez aprobado y consulta tu mesa asignada.
+          </p>
+        </div>
+      </section>
+
+      <section className="section section--cream">
+        <div className="container pass-container">
+          {loading && <div className="reg-loading">Consultando estado de tu registro...</div>}
+
+          {!loading && loadError && (
+            <EditorialCard hoverable={false} className="pass-card pass-card--center">
+              <h2 className="reg-success-card__title">Enlace no disponible</h2>
+              <p className="pass-card__lead">{loadError}</p>
+              <Button variant="crimson" size="md" onClick={() => onNavigateHome('#inicio')}>
+                Volver al inicio
+              </Button>
+            </EditorialCard>
+          )}
+
+          {!loading && passData && (
+            <>
+              {/* Visual 4-Step Progress Bar */}
+              <div className="pass-progress" aria-label="Progreso de tu solicitud">
+                {[
+                  { num: 1, title: 'Recibido' },
+                  { num: 2, title: 'Aprobado' },
+                  { num: 3, title: 'Pago en revisión' },
+                  { num: 4, title: 'Mesa asignada' },
+                ].map((step) => {
+                  const done = meta.step >= step.num;
+                  return (
+                    <div
+                      key={step.num}
+                      className={`pass-step ${done ? 'pass-step--done' : ''}`}
+                    >
+                      <span className="pass-step__dot">{done ? '✓' : step.num}</span>
+                      <span className="pass-step__label">{step.title}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Status 1: Pending review */}
+              {(passData.status === 'recibida' || passData.status === 'en_revision') && (
+                <EditorialCard withPineCorners hoverable={false} className="pass-card pass-card--center">
+                  <Badge tone="pine">{meta.label}</Badge>
+                  <h2 className="reg-success-card__title">Estamos revisando tu espacio</h2>
+                  <p className="pass-card__lead">
+                    El equipo organizador está validando las medidas de tu mesa ({passData.tableWidthCm} × {passData.tableDepthCm} cm) y disponibilidad. Apenas quede aprobado, te enviaremos confirmación por WhatsApp para que puedas completar el Paso 2 desde este mismo enlace.
+                  </p>
+                </EditorialCard>
+              )}
+
+              {/* Status 2: Approved -> Step 2 Payment (ONLY Pago Móvil + Bank Logo) */}
+              {canPay && (
+                <div className="pass-pay-layout">
+                  <EditorialCard hoverable={false} className="pass-card">
+                    <Badge tone="crimson">{meta.label}</Badge>
+                    <h2 className="pass-card__title">Paso 2: Realiza tu Pago Móvil</h2>
+                    <p className="pass-card__lead">
+                      Tu espacio en el Bazar Navideño USM fue pre-aprobado. Realiza el Pago Móvil por el monto exacto y registra el número de referencia abajo.
+                    </p>
+
+                    <div className="bank-box">
+                      <BancoVenezolanoLogo className="bank-box__logo" />
+
+                      <div className="bank-box__rows">
+                        <div className="bank-row">
+                          <span>Teléfono</span>
+                          <div className="bank-row__val">
+                            <strong>{PAYMENT_INFO.phone}</strong>
+                            <button
+                              type="button"
+                              className="copy-chip"
+                              onClick={() => handleCopy('phone', PAYMENT_INFO.phone)}
+                            >
+                              {copiedField === 'phone' ? 'Copiado ✓' : 'Copiar'}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="bank-row">
+                          <span>Cédula</span>
+                          <div className="bank-row__val">
+                            <strong>{PAYMENT_INFO.cedula}</strong>
+                            <button
+                              type="button"
+                              className="copy-chip"
+                              onClick={() => handleCopy('cedula', PAYMENT_INFO.cedula)}
+                            >
+                              {copiedField === 'cedula' ? 'Copiado ✓' : 'Copiar'}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="bank-row bank-row--amount">
+                          <span>Monto a transferir</span>
+                          <div className="bank-row__val">
+                            <strong>{PAYMENT_INFO.amountFormatted}</strong>
+                            <button
+                              type="button"
+                              className="copy-chip"
+                              onClick={() =>
+                                handleCopy('amount', String(PAYMENT_INFO.amountBs))
+                              }
+                            >
+                              {copiedField === 'amount' ? 'Copiado ✓' : 'Copiar'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </EditorialCard>
+
+                  <form className="reg-form-card" onSubmit={handlePaymentSubmit} noValidate>
+                    <div className="reg-fieldset">
+                      <h3 className="reg-fieldset__title">Registrar comprobante</h3>
+                      <p className="reg-fieldset__sub">
+                        Todos los campos son obligatorios para verificar tu pago.
+                      </p>
+
+                      <div className="form-field">
+                        <label htmlFor="pay-bank">
+                          Banco emisor <span className="req">*</span>
+                        </label>
+                        <input
+                          id="pay-bank"
+                          type="text"
+                          required
+                          placeholder="Ej. Banesco, Mercantil, Banco de Venezuela..."
+                          value={bank}
+                          onChange={(e) => {
+                            setBank(e.target.value);
+                            setFormErrors((p) => ({ ...p, bank: '' }));
+                          }}
+                          aria-invalid={Boolean(formErrors.bank)}
+                        />
+                        {formErrors.bank && <span className="field-error">{formErrors.bank}</span>}
+                      </div>
+
+                      <div className="form-field">
+                        <label htmlFor="pay-phone">
+                          Teléfono desde donde pagaste <span className="req">*</span>
+                        </label>
+                        <input
+                          id="pay-phone"
+                          type="tel"
+                          required
+                          placeholder="Ej. +58 412-1234567"
+                          value={payerPhone}
+                          onChange={(e) => {
+                            setPayerPhone(e.target.value);
+                            setFormErrors((p) => ({ ...p, payerPhone: '' }));
+                          }}
+                          aria-invalid={Boolean(formErrors.payerPhone)}
+                        />
+                        {formErrors.payerPhone && (
+                          <span className="field-error">{formErrors.payerPhone}</span>
+                        )}
+                      </div>
+
+                      <div className="form-field">
+                        <label htmlFor="pay-ref">
+                          Número de referencia <span className="req">*</span>
+                        </label>
+                        <input
+                          id="pay-ref"
+                          type="text"
+                          required
+                          placeholder="Ej. 00458912"
+                          value={referenceNumber}
+                          onChange={(e) => {
+                            setReferenceNumber(e.target.value);
+                            setFormErrors((p) => ({ ...p, referenceNumber: '' }));
+                          }}
+                          aria-invalid={Boolean(formErrors.referenceNumber)}
+                        />
+                        {formErrors.referenceNumber && (
+                          <span className="field-error">{formErrors.referenceNumber}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {paymentError && (
+                      <div className="reg-alert-error" role="alert">
+                        {paymentError}
+                      </div>
+                    )}
+
+                    <Button
+                      type="submit"
+                      variant="crimson"
+                      size="lg"
+                      disabled={submittingPayment}
+                    >
+                      {submittingPayment ? 'Enviando referencia...' : 'Enviar referencia de pago'}
+                    </Button>
+                  </form>
+                </div>
+              )}
+
+              {/* Status 3: Payment submitted, awaiting admin verification */}
+              {passData.status === 'pago_en_revision' && (
+                <EditorialCard withPineCorners hoverable={false} className="pass-card pass-card--center">
+                  <OrnamentIcon className="reg-success-card__ornament" />
+                  <Badge tone="gold-outline">{meta.label}</Badge>
+                  <h2 className="reg-success-card__title">¡Comprobante en verificación!</h2>
+                  <p className="pass-card__lead">
+                    Ya recibimos tu referencia de Pago Móvil. En cuanto el equipo de <strong>+Usemistas</strong> valide el abono, aquí mismo aparecerá tu número de toldo y el espacio de mesa asignado.
+                  </p>
+                </EditorialCard>
+              )}
+
+              {/* Status 4: Payment Verified -> Digital Booth Pass & Assigned Table */}
+              {passData.status === 'pago_verificado' && (
+                <EditorialCard withPineCorners hoverable={false} className="pass-card pass-card--center">
+                  <OrnamentIcon className="reg-success-card__ornament" />
+                  <Badge tone="pine">{meta.label}</Badge>
+                  <h2 className="reg-success-card__title">¡Tu puesto está confirmado!</h2>
+
+                  <div className="assigned-spot-banner">
+                    <span className="assigned-spot-banner__eyebrow">Ubicación asignada</span>
+                    <strong className="assigned-spot-banner__title">
+                      {passData.assignedCanopy || 'Toldo por confirmar'} ·{' '}
+                      {passData.assignedSpot || 'Espacio asignado'}
+                    </strong>
+                    <span className="assigned-spot-banner__sub">
+                      Mesa registrada: {passData.tableWidthCm} × {passData.tableDepthCm} cm
+                    </span>
+                  </div>
+
+                  {/* Mini 3-spot canopy diagram highlighting assigned spot */}
+                  <div className="canopy-blueprint pass-mini-map">
+                    <span className="canopy-blueprint__dim-top">
+                      Vista de tu {passData.assignedCanopy || 'Toldo 3 × 3 m'}
+                    </span>
+                    <div className="canopy-blueprint__grid">
+                      {CANOPY_ZONES.map((zone) => {
+                        const isMine =
+                          passData.assignedSpot &&
+                          passData.assignedSpot.toLowerCase() === zone.label.toLowerCase();
+                        return (
+                          <div
+                            key={zone.id}
+                            className={`canopy-zone ${isMine ? 'canopy-zone--active' : ''}`}
+                          >
+                            <span className="canopy-zone__name">{zone.label}</span>
+                            <span className="canopy-zone__sub">
+                              {isMine ? 'Tu espacio' : 'Otra marca'}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {passData.adminNote && (
+                    <p className="canopy-card__note">
+                      <strong>Nota del equipo:</strong> {passData.adminNote}
+                    </p>
+                  )}
+
+                  <FestiveDivider />
+
+                  <p className="pass-card__lead">
+                    {EVENT_INFO.venue} · {EVENT_INFO.schedule}
+                  </p>
+                </EditorialCard>
+              )}
+
+              {(passData.status === 'rechazada' || passData.status === 'cancelada') && (
+                <EditorialCard hoverable={false} className="pass-card pass-card--center">
+                  <Badge tone="crimson">{meta.label}</Badge>
+                  <h2 className="reg-success-card__title">Postulación cerrada</h2>
+                  <p className="pass-card__lead">
+                    {passData.adminNote ||
+                      'Comunícate con el equipo de +Usemistas por WhatsApp para más detalles.'}
+                  </p>
+                </EditorialCard>
+              )}
+
+              <div className="pass-footer-help">
+                <p>¿Consultas? Escríbenos directo por WhatsApp a <strong>+Usemistas</strong>:</p>
+                <div className="reg-success-wa-list">
+                  {USEMISTAS_CONTACTS.map((c) => (
+                    <a
+                      key={c.id}
+                      href={c.whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="modal-finance__chip"
+                    >
+                      <Icon name="whatsapp" className="modal-finance__icon" />
+                      <span>
+                        {c.name} ({c.displayPhone})
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
