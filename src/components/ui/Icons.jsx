@@ -109,54 +109,6 @@ export function FestiveDivider() {
   );
 }
 
-export function BancoVenezolanoLogo({ className = '' }) {
-  return (
-    <svg
-      viewBox="0 0 280 56"
-      fill="none"
-      className={className}
-      role="img"
-      aria-label="Banco Venezolano de Crédito"
-    >
-      <rect x="2" y="6" width="44" height="44" rx="10" fill="#7A1C1C" />
-      <rect x="6" y="10" width="36" height="36" rx="7" stroke="#D9B66C" strokeWidth="1.4" strokeOpacity="0.85" />
-      <text
-        x="24"
-        y="34"
-        textAnchor="middle"
-        fill="#FAF7F0"
-        fontSize="14.5"
-        fontWeight="700"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        letterSpacing="0.8"
-      >
-        BVC
-      </text>
-      <text
-        x="58"
-        y="26"
-        fill="#0D3B26"
-        fontSize="15.5"
-        fontWeight="700"
-        fontFamily="DM Sans, system-ui, sans-serif"
-      >
-        Venezolano de Crédito
-      </text>
-      <text
-        x="58"
-        y="43"
-        fill="#7A1C1C"
-        fontSize="11.5"
-        fontWeight="600"
-        fontFamily="DM Sans, system-ui, sans-serif"
-        letterSpacing="0.6"
-      >
-        PAGO MÓVIL · BANCO 0104
-      </text>
-    </svg>
-  );
-}
-
 export function OrnamentIcon({ className = '' }) {
   return (
     <svg

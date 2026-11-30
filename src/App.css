@@ -2531,9 +2531,38 @@
   gap: 1rem;
 }
 
-.bank-box__logo {
-  width: min(100%, 260px);
-  height: auto;
+.bank-box__header {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.bank-box__img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(197, 155, 72, 0.45);
+  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.35);
+}
+
+.bank-box__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bank-box__title-group strong {
+  font-size: 1.05rem;
+  color: var(--color-pine-900);
+}
+
+.bank-box__title-group span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-crimson-700);
 }
 
 .bank-box__rows {

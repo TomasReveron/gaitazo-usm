@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import bvcLogo from '../../assets/bvc-logo.webp';
 import { CANOPY_ZONES, EVENT_INFO, PAYMENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { getBoothPassByToken, submitPaymentForPass } from '../../services/registrationsService';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { EditorialCard } from '../ui/EditorialCard';
-import { BancoVenezolanoLogo, FestiveDivider, Icon, OrnamentIcon, PineBranchDecor } from '../ui/Icons';
+import { FestiveDivider, Icon, OrnamentIcon, PineBranchDecor } from '../ui/Icons';
 
 const STATUS_META = {
   recibida: { label: 'Solicitud recibida', tone: 'pine', step: 1 },
@@ -214,7 +215,20 @@ export function BoothPassPage({ onNavigateHome }) {
                     </p>
 
                     <div className="bank-box">
-                      <BancoVenezolanoLogo className="bank-box__logo" />
+                      <div className="bank-box__header">
+                        <img
+                          src={bvcLogo}
+                          alt="Banco Venezolano de Crédito"
+                          width={240}
+                          height={240}
+                          decoding="async"
+                          className="bank-box__img"
+                        />
+                        <div className="bank-box__title-group">
+                          <strong>{PAYMENT_INFO.bank}</strong>
+                          <span>PAGO MÓVIL · BANCO {PAYMENT_INFO.bankCode}</span>
+                        </div>
+                      </div>
 
                       <div className="bank-box__rows">
                         <div className="bank-row">
