@@ -4,27 +4,19 @@ import { Button } from '../ui/Button';
 import { Icon, OrnamentIcon } from '../ui/Icons';
 
 export function RegistrationModal({ isOpen, onClose }) {
-  const [rendered, setRendered] = useState(isOpen);
   const [closing, setClosing] = useState(false);
 
   const handleClose = useCallback(() => {
+    if (closing) return;
     setClosing(true);
-    setTimeout(() => {
+    window.setTimeout(() => {
       setClosing(false);
-      setRendered(false);
       onClose();
     }, 220);
-  }, [onClose]);
+  }, [closing, onClose]);
 
   useEffect(() => {
-    if (isOpen) {
-      setRendered(true);
-      setClosing(false);
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!rendered) return undefined;
+    if (!isOpen) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -34,9 +26,9 @@ export function RegistrationModal({ isOpen, onClose }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [rendered, handleClose]);
+  }, [isOpen, handleClose]);
 
-  if (!rendered) return null;
+  if (!isOpen && !closing) return null;
 
   return (
     <div

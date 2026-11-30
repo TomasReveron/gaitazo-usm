@@ -1,4 +1,4 @@
-import polarLogo from '../../assets/polar-logo.png';
+import polarLogo from '../../assets/polar-logo.webp';
 import { CAROUSEL_SPONSORS, MAIN_SPONSOR } from '../../data/eventData';
 import { Badge } from '../ui/Badge';
 import { FestiveDivider, Icon } from '../ui/Icons';
@@ -33,6 +33,10 @@ export function SponsorsSection() {
               <img
                 src={polarLogo}
                 alt={`Logo oficial de ${MAIN_SPONSOR.name}`}
+                width={420}
+                height={334}
+                loading="lazy"
+                decoding="async"
                 className="main-sponsor-card__img"
               />
             </div>

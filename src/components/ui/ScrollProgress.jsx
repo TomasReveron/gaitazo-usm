@@ -1,35 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 export function ScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef(null);
 
   useEffect(() => {
+    let rafId = 0;
+
     const updateProgress = () => {
-      const scrollTop = window.scrollY;
+      rafId = 0;
+      const bar = barRef.current;
+      if (!bar) return;
+
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setProgress(0);
-        return;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
       }
-      setProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
     };
 
     updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
     return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
   return (
     <div className="scroll-progress" aria-hidden="true">
-      <div
-        className="scroll-progress__bar"
-        style={{ transform: `scaleX(${progress / 100})` }}
-      />
+      <div ref={barRef} className="scroll-progress__bar" />
     </div>
   );
 }

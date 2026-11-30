@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { BazaarCategories } from './components/sections/BazaarCategories';
 import { BrandParticipation } from './components/sections/BrandParticipation';
 import { ExperienceBanner } from './components/sections/ExperienceBanner';
@@ -6,17 +6,22 @@ import { FaqAndContact } from './components/sections/FaqAndContact';
 import { Footer } from './components/sections/Footer';
 import { Hero } from './components/sections/Hero';
 import { Navbar } from './components/sections/Navbar';
-import { RegistrationModal } from './components/sections/RegistrationModal';
 import { RegistrationSteps } from './components/sections/RegistrationSteps';
 import { SponsorsSection } from './components/sections/SponsorsSection';
 import { ScrollProgress } from './components/ui/ScrollProgress';
 import './App.css';
 
+const RegistrationModal = lazy(() =>
+  import('./components/sections/RegistrationModal').then((m) => ({
+    default: m.RegistrationModal,
+  }))
+);
+
 function App() {
   const [modalOpen, setModalOpen] = useState(false);
 
-  const openRegistrationModal = () => setModalOpen(true);
-  const closeRegistrationModal = () => setModalOpen(false);
+  const openRegistrationModal = useCallback(() => setModalOpen(true), []);
+  const closeRegistrationModal = useCallback(() => setModalOpen(false), []);
 
   return (
     <>
@@ -39,10 +44,14 @@ function App() {
 
       <Footer />
 
-      <RegistrationModal
-        isOpen={modalOpen}
-        onClose={closeRegistrationModal}
-      />
+      {modalOpen && (
+        <Suspense fallback={null}>
+          <RegistrationModal
+            isOpen={modalOpen}
+            onClose={closeRegistrationModal}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

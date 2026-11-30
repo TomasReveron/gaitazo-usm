@@ -16,25 +16,19 @@ export function ScrollReveal({
   });
 
   useEffect(() => {
-    const mediaDesktop = window.matchMedia('(min-width: 1024px)');
-    const mediaReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    if (!mediaDesktop.matches || mediaReduced.matches) {
-      setIsVisible(true);
-      return undefined;
-    }
+    if (isVisible) return undefined;
 
     const node = ref.current;
     if (!node) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        for (const entry of entries) {
           if (entry.isIntersecting) {
             setIsVisible(true);
             observer.unobserve(entry.target);
           }
-        });
+        }
       },
       {
         threshold: 0.14,
@@ -45,7 +39,7 @@ export function ScrollReveal({
     observer.observe(node);
 
     return () => observer.disconnect();
-  }, []);
+  }, [isVisible]);
 
   return (
     <Component

@@ -1,4 +1,4 @@
-import polarLogo from '../../assets/polar-logo.png';
+import polarLogo from '../../assets/polar-logo.webp';
 import { EVENT_INFO } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Countdown } from '../ui/Countdown';
@@ -57,6 +57,9 @@ export function Hero({ onRegisterClick }) {
             <img
               src={polarLogo}
               alt={EVENT_INFO.mainSponsor}
+              width={420}
+              height={334}
+              decoding="async"
               className="hero__sponsor-img"
             />
             <span>{EVENT_INFO.mainSponsor}</span>
