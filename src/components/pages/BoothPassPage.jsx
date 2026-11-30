@@ -38,6 +38,7 @@ export function BoothPassPage({ onNavigateHome }) {
 
   const [bank, setBank] = useState('');
   const [payerPhone, setPayerPhone] = useState('');
+  const [amountBs, setAmountBs] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
   const [receiptDataUrl, setReceiptDataUrl] = useState('');
   const [receiptFileName, setReceiptFileName] = useState('');
@@ -124,6 +125,10 @@ export function BoothPassPage({ onNavigateHome }) {
     const nextErrors = {};
     if (!bank.trim()) nextErrors.bank = 'Indica el banco desde donde realizaste el Pago Móvil.';
     if (payerPhone.trim().length < 7) nextErrors.payerPhone = 'Ingresa el teléfono pagador.';
+    const parsedAmount = Number(amountBs);
+    if (!amountBs || Number.isNaN(parsedAmount) || parsedAmount <= 0 || parsedAmount > 100000000) {
+      nextErrors.amountBs = 'Ingresa el monto exacto pagado en Bs.';
+    }
     if (referenceNumber.trim().length < 4) {
       nextErrors.referenceNumber = 'Ingresa el número de referencia de la operación.';
     }
@@ -144,7 +149,7 @@ export function BoothPassPage({ onNavigateHome }) {
         brandName: passData.brandName,
         bank,
         referenceNumber,
-        amountBs: PAYMENT_INFO.amountBs,
+        amountBs: parsedAmount,
         payerPhone,
         receiptDataUrl,
       });
@@ -248,7 +253,7 @@ export function BoothPassPage({ onNavigateHome }) {
                     <Badge tone="crimson">{meta.label}</Badge>
                     <h2 className="pass-card__title">Paso 2: Realiza tu Pago Móvil</h2>
                     <p className="pass-card__lead">
-                      Tu espacio en el Bazar Navideño USM fue pre-aprobado. Realiza el Pago Móvil por el monto exacto y registra el número de referencia abajo.
+                      Tu espacio en el Bazar Navideño USM fue pre-aprobado. Realiza el Pago Móvil por el monto indicado por WhatsApp y registra los datos de tu comprobante.
                     </p>
 
                     <div className="bank-box">
@@ -292,22 +297,6 @@ export function BoothPassPage({ onNavigateHome }) {
                               onClick={() => handleCopy('cedula', PAYMENT_INFO.cedula)}
                             >
                               {copiedField === 'cedula' ? 'Copiado ✓' : 'Copiar'}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="bank-row bank-row--amount">
-                          <span>Monto a transferir</span>
-                          <div className="bank-row__val">
-                            <strong>{PAYMENT_INFO.amountFormatted}</strong>
-                            <button
-                              type="button"
-                              className="copy-chip"
-                              onClick={() =>
-                                handleCopy('amount', String(PAYMENT_INFO.amountBs))
-                              }
-                            >
-                              {copiedField === 'amount' ? 'Copiado ✓' : 'Copiar'}
                             </button>
                           </div>
                         </div>
@@ -358,6 +347,29 @@ export function BoothPassPage({ onNavigateHome }) {
                         />
                         {formErrors.payerPhone && (
                           <span className="field-error">{formErrors.payerPhone}</span>
+                        )}
+                      </div>
+
+                      <div className="form-field">
+                        <label htmlFor="pay-amount">
+                          Monto transferido (Bs.) <span className="req">*</span>
+                        </label>
+                        <input
+                          id="pay-amount"
+                          type="number"
+                          step="0.01"
+                          min="1"
+                          required
+                          placeholder="Monto exacto en Bs."
+                          value={amountBs}
+                          onChange={(e) => {
+                            setAmountBs(e.target.value);
+                            setFormErrors((p) => ({ ...p, amountBs: '' }));
+                          }}
+                          aria-invalid={Boolean(formErrors.amountBs)}
+                        />
+                        {formErrors.amountBs && (
+                          <span className="field-error">{formErrors.amountBs}</span>
                         )}
                       </div>
 

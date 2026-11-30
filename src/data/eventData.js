@@ -169,8 +169,6 @@ export const PAYMENT_INFO = {
   bankCode: '0104',
   phone: '0424-2078321',
   cedula: '28.101.014',
-  amountBs: 27124,
-  amountFormatted: 'Bs. 27.124,00',
 };
 
 export const VENEZUELA_BANKS = [
