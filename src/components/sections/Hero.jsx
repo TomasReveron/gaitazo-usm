@@ -2,6 +2,7 @@ import polarLogo from '../../assets/polar-logo.png';
 import { EVENT_INFO } from '../../data/eventData';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { Countdown } from '../ui/Countdown';
 import { ChristmasGarland, Icon, PineBranchDecor } from '../ui/Icons';
 import { Snowfall } from '../ui/Snowfall';
 
@@ -31,8 +32,6 @@ export function Hero({ onRegisterClick }) {
         <h1 className="hero__title">{EVENT_INFO.title}</h1>
         <p className="hero__subtitle">{EVENT_INFO.subtitle}</p>
 
-        <p className="hero__lead">{EVENT_INFO.welcomeCopy}</p>
-
         <div className="hero__facts" role="list" aria-label="Datos clave del evento">
           <div className="hero__fact" role="listitem">
             <Icon name="map-pin" className="hero__fact-icon" />
@@ -43,6 +42,10 @@ export function Hero({ onRegisterClick }) {
             <span>De {EVENT_INFO.schedule}</span>
           </div>
         </div>
+
+        <Countdown targetDateIso={EVENT_INFO.targetDateIso} />
+
+        <p className="hero__cta-prompt">{EVENT_INFO.ctaPrompt}</p>
 
         <div className="hero__cta-group">
           <Button variant="crimson" size="lg" onClick={onRegisterClick}>

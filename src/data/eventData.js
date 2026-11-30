@@ -5,10 +5,10 @@ export const EVENT_INFO = {
   venue: 'Plaza Central de la Universidad Santa María',
   shortVenue: 'Plaza Central USM',
   schedule: '12:00 p. m. a 7:30 p. m.',
+  targetDateIso: '2026-12-03T12:00:00-04:00', // Fecha tentativa (por confirmar)
+  ctaPrompt: '¿Quieres formar parte?',
   mainSponsor: 'Empresas Polar',
   expectedAttendees: '500+',
-  welcomeCopy:
-    '¡Holaaa, usemista! Este diciembre nos vemos en la Plaza Central para celebrar juntos el cierre de año de la Universidad Santa María. Ven con tus panas, descubre los emprendimientos de nuestra comunidad y quédate a bailar. ¡Nuestros DJs ponen la música y tú traes los pasos!',
   brandPitch:
     'Trae tus productos al bazar y dale a la comunidad usemista la oportunidad de conocerte y comprarte ese día. Esperamos recibir a más de 500 estudiantes de todas las facultades.',
   canopyDescription:
