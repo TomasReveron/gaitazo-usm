@@ -2741,12 +2741,31 @@
   gap: 1rem;
 }
 
+.admin-reg-card__meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
 .admin-reg-card__cat {
   font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-gold-600);
+}
+
+.admin-reg-card__date {
+  font-size: 0.78rem;
+  color: var(--color-ink-500);
+}
+
+.admin-inline-link {
+  color: var(--color-crimson-700);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .admin-reg-card__brand {

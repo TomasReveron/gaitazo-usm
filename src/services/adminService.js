@@ -44,15 +44,17 @@ export function subscribeAdminAuth(callback) {
 }
 
 export async function fetchAdminDashboardData() {
-  const [regsSnap, paymentsSnap] = await Promise.all([
+  const [regsSnap, paymentsSnap, passesSnap] = await Promise.all([
     getDocs(query(collection(db, 'registrations'), orderBy('createdAt', 'desc'))),
     getDocs(query(collection(db, 'paymentSubmissions'), orderBy('createdAt', 'desc'))),
+    getDocs(collection(db, 'boothPasses')),
   ]);
 
   const registrations = regsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   const payments = paymentsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const passes = passesSnap.docs.map((d) => ({ passToken: d.id, ...d.data() }));
 
-  return { registrations, payments };
+  return { registrations, payments, passes };
 }
 
 export async function updateRegistrationStatus({

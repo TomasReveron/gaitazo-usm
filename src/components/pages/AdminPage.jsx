@@ -14,12 +14,21 @@ import { Icon, PineBranchDecor } from '../ui/Icons';
 const STATUS_LABELS = {
   recibida: 'Recibida',
   en_revision: 'En revisión',
-  espacio_confirmado: 'Espacio aprobado',
-  pendiente_pago: 'Pendiente pago',
-  pago_en_revision: 'Pago en revisión',
+  espacio_confirmado: 'Espacio aprobado (Paso 2)',
+  pendiente_pago: 'Pendiente de pago',
+  pago_en_revision: 'Pago por verificar',
   pago_verificado: 'Pago verificado',
   rechazada: 'Rechazada',
   cancelada: 'Cancelada',
+};
+
+const CATEGORY_LABELS = {
+  comida: 'Comida',
+  bebidas: 'Bebidas',
+  ropa: 'Ropa y accesorios',
+  artesania: 'Artesanía',
+  regalos: 'Regalos',
+  otro: 'Otro',
 };
 
 const FILTER_TABS = [
@@ -30,7 +39,35 @@ const FILTER_TABS = [
   { id: 'verified', label: 'Verificados' },
 ];
 
-function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt }) {
+function formatTimestamp(ts) {
+  if (!ts) return 'Fecha reciente';
+  const date = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
+  if (Number.isNaN(date.getTime())) return 'Fecha reciente';
+  return date.toLocaleString('es-VE', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+}
+
+function getEffectiveStatus(reg, pass, payment) {
+  if (reg.status === 'pago_verificado') return 'pago_verificado';
+  if (
+    pass?.status === 'pago_en_revision' ||
+    (payment && payment.status === 'pendiente' && reg.status === 'espacio_confirmado')
+  ) {
+    return 'pago_en_revision';
+  }
+  return reg.status;
+}
+
+function RegistrationAdminCard({
+  reg,
+  pass,
+  payment,
+  effectiveStatus,
+  onActionDone,
+  onPreviewReceipt,
+}) {
   const [canopy, setCanopy] = useState(reg.assignedCanopy || 'Toldo 1');
   const [spot, setSpot] = useState(reg.assignedSpot || 'Espacio 1');
   const [note, setNote] = useState(reg.adminNote || '');
@@ -39,7 +76,8 @@ function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt })
 
   const passUrl = `${window.location.origin}/puesto?t=${reg.passToken}`;
   const cleanWa = reg.whatsapp.replace(/[^\d]/g, '');
-  const waHref = `https://wa.me/${cleanWa.startsWith('58') ? cleanWa : `58${cleanWa.replace(/^0/, '')}`}?text=${encodeURIComponent(
+  const waNumber = cleanWa.startsWith('58') ? cleanWa : `58${cleanWa.replace(/^0/, '')}`;
+  const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     `¡Hola ${reg.firstName}! Te escribimos del equipo +Usemistas por el Bazar Navideño USM. El espacio para "${reg.brandName}" fue aprobado. Aquí tienes tu enlace privado para completar el Pago Móvil y luego ver la mesa asignada: ${passUrl}`
   )}`;
 
@@ -56,12 +94,13 @@ function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt })
   const runStatusUpdate = async (nextStatus, submissionStatus = '') => {
     setSaving(true);
     try {
+      const keepAssignment = nextStatus === 'pago_verificado';
       await updateRegistrationStatus({
         registrationId: reg.id,
         passToken: reg.passToken,
         nextStatus,
-        assignedCanopy: nextStatus === 'pago_verificado' ? canopy : reg.assignedCanopy || '',
-        assignedSpot: nextStatus === 'pago_verificado' ? spot : reg.assignedSpot || '',
+        assignedCanopy: keepAssignment ? canopy : '',
+        assignedSpot: keepAssignment ? spot : '',
         adminNote: note,
         submissionId: payment?.id || '',
         submissionStatus,
@@ -78,51 +117,85 @@ function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt })
     <EditorialCard hoverable={false} className="admin-reg-card">
       <div className="admin-reg-card__top">
         <div>
-          <span className="admin-reg-card__cat">{reg.category}</span>
+          <div className="admin-reg-card__meta-line">
+            <span className="admin-reg-card__cat">
+              {CATEGORY_LABELS[reg.category] || reg.category}
+            </span>
+            <span className="admin-reg-card__date">
+              Registrado: {formatTimestamp(reg.createdAt)} · ID: <code>{reg.id}</code>
+            </span>
+          </div>
           <h3 className="admin-reg-card__brand">{reg.brandName}</h3>
           <p className="admin-reg-card__owner">
-            {reg.firstName} {reg.lastName} · {reg.cedula} · {reg.whatsapp}
+            <strong>Responsable:</strong> {reg.firstName} {reg.lastName} ·{' '}
+            <strong>Cédula:</strong> {reg.cedula} · <strong>WhatsApp:</strong>{' '}
+            <a
+              href={`https://wa.me/${waNumber}`}
+              target="_blank"
+              rel="noreferrer"
+              className="admin-inline-link"
+            >
+              {reg.whatsapp}
+            </a>
           </p>
         </div>
-        <Badge tone={reg.status === 'pago_verificado' ? 'pine' : 'crimson'}>
-          {STATUS_LABELS[reg.status] || reg.status}
+        <Badge tone={effectiveStatus === 'pago_verificado' ? 'pine' : 'crimson'}>
+          {STATUS_LABELS[effectiveStatus] || effectiveStatus}
         </Badge>
       </div>
 
       <div className="admin-reg-card__specs">
         <div>
-          <span>Productos</span>
+          <span>Productos a vender</span>
           <p>{reg.products}</p>
         </div>
         <div>
-          <span>Mesa</span>
+          <span>Medidas de mesa</span>
           <p>
-            {reg.tableWidthCm} × {reg.tableDepthCm} cm
+            Ancho {reg.tableWidthCm} cm × Fondo {reg.tableDepthCm} cm
           </p>
         </div>
         <div>
-          <span>Equipos</span>
+          <span>Equipos y mobiliario</span>
           <p>{reg.equipment}</p>
         </div>
         <div>
           <span>Electricidad</span>
-          <p>{reg.needsElectricity ? `Sí: ${reg.electricityDetails}` : 'No requiere'}</p>
+          <p>{reg.needsElectricity ? `Sí — ${reg.electricityDetails}` : 'No requiere'}</p>
         </div>
         {reg.category === 'comida' && (
           <div>
-            <span>Comida</span>
-            <p>{reg.foodPrepMode === 'en_lugar' ? 'Prepara en el lugar' : 'Lista para servir'}</p>
+            <span>Preparación de comida</span>
+            <p>
+              {reg.foodPrepMode === 'en_lugar'
+                ? 'La preparará en el lugar'
+                : 'La llevará lista para servir'}
+            </p>
           </div>
         )}
+        <div>
+          <span>Puesto asignado</span>
+          <p>
+            {reg.assignedCanopy || pass?.assignedCanopy
+              ? `${reg.assignedCanopy || pass?.assignedCanopy} · ${
+                  reg.assignedSpot || pass?.assignedSpot || 'Sin espacio'
+                }`
+              : 'Sin asignar todavía'}
+          </p>
+        </div>
       </div>
 
       {payment && (
         <div className="admin-payment-box">
           <div className="admin-payment-box__details">
-            <strong>Comprobante Pago Móvil enviado ({payment.status}):</strong>
+            <strong>Comprobante Pago Móvil ({payment.status}):</strong>
             <span>
-              Banco: {payment.bank} · Tel: {payment.payerPhone} · Ref:{' '}
-              <code>{payment.referenceNumber}</code> · Bs. {payment.amountBs}
+              Banco: {payment.bank} · Tel pagador: {payment.payerPhone} · Ref:{' '}
+              <code>{payment.referenceNumber}</code> · Bs.{' '}
+              {Number(payment.amountBs).toLocaleString('es-VE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
             </span>
           </div>
           {payment.receiptDataUrl && (
@@ -179,11 +252,7 @@ function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt })
         </div>
 
         <div className="admin-btn-row">
-          <Button
-            variant="outline-dark"
-            size="sm"
-            onClick={handleCopyLink}
-          >
+          <Button variant="outline-dark" size="sm" onClick={handleCopyLink}>
             {copiedPass ? 'Enlace copiado ✓' : 'Copiar enlace privado'}
           </Button>
           <a
@@ -196,7 +265,7 @@ function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt })
             <span>Enviar por WhatsApp</span>
           </a>
 
-          {reg.status === 'recibida' && (
+          {effectiveStatus === 'recibida' && (
             <Button
               variant="gold"
               size="sm"
@@ -207,7 +276,18 @@ function RegistrationAdminCard({ reg, payment, onActionDone, onPreviewReceipt })
             </Button>
           )}
 
-          {reg.status !== 'pago_verificado' && (
+          {(effectiveStatus === 'pago_en_revision' || effectiveStatus === 'pago_verificado') && (
+            <Button
+              variant="outline-dark"
+              size="sm"
+              disabled={saving}
+              onClick={() => runStatusUpdate('espacio_confirmado', payment ? 'rechazado' : '')}
+            >
+              Devolver a antes de pagar
+            </Button>
+          )}
+
+          {effectiveStatus !== 'pago_verificado' && (
             <Button
               variant="crimson"
               size="sm"
@@ -234,6 +314,7 @@ export function AdminPage({ onNavigateHome }) {
 
   const [registrations, setRegistrations] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [passes, setPasses] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [filter, setFilter] = useState('all');
   const [receiptPreview, setReceiptPreview] = useState(null);
@@ -253,6 +334,7 @@ export function AdminPage({ onNavigateHome }) {
       const data = await fetchAdminDashboardData();
       setRegistrations(data.registrations);
       setPayments(data.payments);
+      setPasses(data.passes || []);
     } catch (error) {
       console.error('Error loading admin data:', error);
     } finally {
@@ -270,6 +352,7 @@ export function AdminPage({ onNavigateHome }) {
         if (!cancelled) {
           setRegistrations(data.registrations);
           setPayments(data.payments);
+          setPasses(data.passes || []);
         }
       } catch (error) {
         console.error('Error loading admin data:', error);
@@ -306,22 +389,43 @@ export function AdminPage({ onNavigateHome }) {
     return map;
   }, [payments]);
 
+  const passesByToken = useMemo(() => {
+    const map = {};
+    for (const pass of passes) {
+      map[pass.passToken] = pass;
+    }
+    return map;
+  }, [passes]);
+
+  const enrichedRegs = useMemo(() => {
+    return registrations.map((reg) => {
+      const pass = passesByToken[reg.passToken];
+      const payment = paymentsByRegId[reg.id];
+      const effectiveStatus = getEffectiveStatus(reg, pass, payment);
+      return { reg, pass, payment, effectiveStatus };
+    });
+  }, [registrations, passesByToken, paymentsByRegId]);
+
   const filteredRegs = useMemo(() => {
     switch (filter) {
       case 'pending':
-        return registrations.filter((r) => r.status === 'recibida' || r.status === 'en_revision');
+        return enrichedRegs.filter(
+          ({ effectiveStatus }) =>
+            effectiveStatus === 'recibida' || effectiveStatus === 'en_revision'
+        );
       case 'awaiting_payment':
-        return registrations.filter(
-          (r) => r.status === 'espacio_confirmado' || r.status === 'pendiente_pago'
+        return enrichedRegs.filter(
+          ({ effectiveStatus }) =>
+            effectiveStatus === 'espacio_confirmado' || effectiveStatus === 'pendiente_pago'
         );
       case 'verify_payment':
-        return registrations.filter((r) => r.status === 'pago_en_revision');
+        return enrichedRegs.filter(({ effectiveStatus }) => effectiveStatus === 'pago_en_revision');
       case 'verified':
-        return registrations.filter((r) => r.status === 'pago_verificado');
+        return enrichedRegs.filter(({ effectiveStatus }) => effectiveStatus === 'pago_verificado');
       default:
-        return registrations;
+        return enrichedRegs;
     }
-  }, [registrations, filter]);
+  }, [enrichedRegs, filter]);
 
   return (
     <div className="reg-page">
@@ -414,11 +518,13 @@ export function AdminPage({ onNavigateHome }) {
                 </EditorialCard>
               ) : (
                 <div className="admin-list">
-                  {filteredRegs.map((reg) => (
+                  {filteredRegs.map(({ reg, pass, payment, effectiveStatus }) => (
                     <RegistrationAdminCard
                       key={reg.id}
                       reg={reg}
-                      payment={paymentsByRegId[reg.id]}
+                      pass={pass}
+                      payment={payment}
+                      effectiveStatus={effectiveStatus}
                       onActionDone={loadData}
                       onPreviewReceipt={(url, brandName) =>
                         setReceiptPreview({ url, brandName })
