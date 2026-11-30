@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { FINANCE_CONTACTS, REGISTRATION_CHECKLIST } from '../../data/eventData';
+import { REGISTRATION_CHECKLIST, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icons';
 
@@ -53,10 +53,10 @@ export function RegistrationModal({ isOpen, onClose }) {
 
         <div className="modal-finance">
           <p className="modal-finance__label">
-            ¿Quieres ir consultando disponibilidad con Finanzas?
+            ¿Quieres ir consultando disponibilidad con +Usemistas?
           </p>
           <div className="modal-finance__links">
-            {FINANCE_CONTACTS.map((contact) => (
+            {USEMISTAS_CONTACTS.map((contact) => (
               <a
                 key={contact.id}
                 href={contact.whatsappUrl}

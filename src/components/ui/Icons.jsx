@@ -30,12 +30,51 @@ export function UsmCrest({ className = '' }) {
         fill="currentColor"
         fontSize="13.5"
         fontWeight="700"
-        fontFamily="Playfair Display, Georgia, serif"
+        fontFamily="Fraunces, Georgia, serif"
         letterSpacing="0.8"
       >
         USM
       </text>
     </svg>
+  );
+}
+
+export function ChristmasGarland({ className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 1200 64"
+      fill="none"
+      preserveAspectRatio="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M0 10Q150 48 300 14T600 18T900 14T1200 12"
+        stroke="rgba(217, 182, 108, 0.42)"
+        strokeWidth="1.6"
+      />
+      <circle cx="95" cy="27" r="4" className="garland-bulb garland-bulb--gold" />
+      <circle cx="195" cy="29" r="3.5" className="garland-bulb garland-bulb--red" />
+      <circle cx="300" cy="14" r="4.5" className="garland-bulb garland-bulb--gold" />
+      <circle cx="410" cy="27" r="3.5" className="garland-bulb garland-bulb--warm" />
+      <circle cx="515" cy="28" r="4" className="garland-bulb garland-bulb--red" />
+      <circle cx="600" cy="18" r="4.5" className="garland-bulb garland-bulb--gold" />
+      <circle cx="705" cy="27" r="3.5" className="garland-bulb garland-bulb--warm" />
+      <circle cx="810" cy="27" r="4" className="garland-bulb garland-bulb--red" />
+      <circle cx="900" cy="14" r="4.5" className="garland-bulb garland-bulb--gold" />
+      <circle cx="1010" cy="26" r="3.5" className="garland-bulb garland-bulb--warm" />
+      <circle cx="1115" cy="24" r="4" className="garland-bulb garland-bulb--red" />
+    </svg>
+  );
+}
+
+export function FestiveDivider() {
+  return (
+    <div className="festive-divider" aria-hidden="true">
+      <span className="festive-divider__line" />
+      <span className="festive-divider__star">✦</span>
+      <span className="festive-divider__line" />
+    </div>
   );
 }
 

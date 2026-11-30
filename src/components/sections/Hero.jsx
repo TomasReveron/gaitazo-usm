@@ -1,11 +1,15 @@
 import { EVENT_INFO } from '../../data/eventData';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import { Icon, PineBranchDecor } from '../ui/Icons';
+import { ChristmasGarland, Icon, PineBranchDecor } from '../ui/Icons';
+import { Snowfall } from '../ui/Snowfall';
 
 export function Hero({ onRegisterClick }) {
   return (
     <section id="inicio" className="hero">
+      <Snowfall />
+      <ChristmasGarland className="hero__garland" />
+
       <div className="hero__bokeh" aria-hidden="true">
         <span className="hero__orb hero__orb--1" />
         <span className="hero__orb hero__orb--2" />

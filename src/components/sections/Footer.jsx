@@ -1,4 +1,4 @@
-import { EVENT_INFO, FINANCE_CONTACTS, NAV_LINKS } from '../../data/eventData';
+import { EVENT_INFO, NAV_LINKS, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { Icon, PineBranchDecor, UsmCrest } from '../ui/Icons';
 
 export function Footer() {
@@ -30,7 +30,7 @@ export function Footer() {
           </nav>
 
           <div className="footer__contacts">
-            {FINANCE_CONTACTS.map((contact) => (
+            {USEMISTAS_CONTACTS.map((contact) => (
               <a
                 key={contact.id}
                 href={contact.whatsappUrl}

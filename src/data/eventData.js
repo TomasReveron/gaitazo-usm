@@ -124,25 +124,25 @@ export const FAQ_ITEMS = [
   },
 ];
 
-export const FINANCE_CONTACTS = [
+export const USEMISTAS_CONTACTS = [
   {
     id: 'mariangel',
     name: 'Mariángel',
-    role: 'Finanzas USM',
+    role: '+Usemistas',
     displayPhone: '+58 412-8601260',
     whatsappUrl: 'https://wa.me/584128601260',
   },
   {
     id: 'soares',
     name: 'Soares',
-    role: 'Finanzas USM',
-    displayPhone: '0424-2078321',
+    role: '+Usemistas',
+    displayPhone: '+58 424-2078321',
     whatsappUrl: 'https://wa.me/584242078321',
   },
   {
     id: 'javier',
     name: 'Javier',
-    role: 'Finanzas USM',
+    role: '+Usemistas',
     displayPhone: '+58 414-0110411',
     whatsappUrl: 'https://wa.me/584140110411',
   },

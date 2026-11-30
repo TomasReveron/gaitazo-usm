@@ -1,12 +1,13 @@
 import { BAZAAR_CATEGORIES } from '../../data/eventData';
 import { EditorialCard } from '../ui/EditorialCard';
-import { Icon } from '../ui/Icons';
+import { FestiveDivider, Icon } from '../ui/Icons';
 import { SectionHeader } from '../ui/SectionHeader';
 
 export function BazaarCategories() {
   return (
     <section id="categorias" className="section section--cream-alt">
       <div className="container">
+        <FestiveDivider />
         <SectionHeader
           id="categorias-titulo"
           align="center"

@@ -211,6 +211,99 @@
   transform: rotate(180deg);
 }
 
+/* Snowfall & Festive Garland */
+.snowfall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.snowfall__flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(250, 247, 240, 0.25) 70%);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+  animation-name: snowfall-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall-drift {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(16px, 240px, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 520px, 0);
+    opacity: 0;
+  }
+}
+
+.hero__garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.garland-bulb {
+  animation: garland-twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.garland-bulb--gold {
+  fill: #f5cc6c;
+  filter: drop-shadow(0 0 5px rgba(245, 204, 108, 0.8));
+}
+
+.garland-bulb--red {
+  fill: #d93838;
+  animation-delay: 0.7s;
+  filter: drop-shadow(0 0 5px rgba(217, 56, 56, 0.75));
+}
+
+.garland-bulb--warm {
+  fill: #fff1c9;
+  animation-delay: 1.4s;
+  filter: drop-shadow(0 0 5px rgba(255, 241, 201, 0.8));
+}
+
+@keyframes garland-twinkle {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.festive-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.festive-divider__line {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
+}
+
+.festive-divider__star {
+  color: var(--color-gold-500);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
 .hero__content {
   position: relative;
   z-index: 2;

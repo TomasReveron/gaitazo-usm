@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FAQ_ITEMS, FINANCE_CONTACTS } from '../../data/eventData';
+import { FAQ_ITEMS, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icons';
 import { SectionHeader } from '../ui/SectionHeader';
@@ -49,7 +49,7 @@ export function FaqAndContact({ onRegisterClick }) {
           </div>
         </div>
 
-        <aside className="faq-split__aside" aria-label="Reserva y contactos de Finanzas">
+        <aside className="faq-split__aside" aria-label="Reserva y contactos de +Usemistas">
           <div className="cta-box">
             <h3 className="cta-box__title">Reserva tu puesto hoy</h3>
             <p className="cta-box__desc">
@@ -61,12 +61,12 @@ export function FaqAndContact({ onRegisterClick }) {
           </div>
 
           <div className="finance-box">
-            <h3 className="finance-box__title">Contacto directo · Finanzas</h3>
+            <h3 className="finance-box__title">Contacto directo · +Usemistas</h3>
             <p className="finance-box__desc">
               ¿Tienes dudas sobre el espacio, disponibilidad eléctrica o proceso de pago? Escríbenos por WhatsApp y cualquiera de nuestro equipo te atenderá:
             </p>
             <ul className="finance-list">
-              {FINANCE_CONTACTS.map((contact) => (
+              {USEMISTAS_CONTACTS.map((contact) => (
                 <li key={contact.id}>
                   <a
                     href={contact.whatsappUrl}
