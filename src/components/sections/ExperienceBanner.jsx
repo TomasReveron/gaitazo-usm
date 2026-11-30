@@ -1,5 +1,4 @@
 import { EVENT_INFO } from '../../data/eventData';
-import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Icon, PineBranchDecor } from '../ui/Icons';
 import { ScrollReveal } from '../ui/ScrollReveal';
@@ -18,17 +17,6 @@ export function ExperienceBanner({ onRegisterClick }) {
           <p className="experience-band__text">
             Más que un bazar: una tarde entera en la {EVENT_INFO.shortVenue} para compartir entre facultades, apoyar marcas estudiantiles y disfrutar el cierre de año con DJs en vivo.
           </p>
-
-          <div className="experience-band__badges">
-            <Badge tone="gold-outline">
-              <Icon name="sparkles" className="experience-band__icon" />
-              <span>DJs en vivo · Música y cierre de año</span>
-            </Badge>
-            <Badge tone="gold-outline">
-              <Icon name="clock" className="experience-band__icon" />
-              <span>{EVENT_INFO.schedule} · {EVENT_INFO.shortVenue}</span>
-            </Badge>
-          </div>
         </ScrollReveal>
 
         <ScrollReveal variant="right" delay={140}>
