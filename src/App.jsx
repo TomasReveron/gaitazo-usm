@@ -8,6 +8,7 @@ import { Hero } from './components/sections/Hero';
 import { Navbar } from './components/sections/Navbar';
 import { RegistrationModal } from './components/sections/RegistrationModal';
 import { RegistrationSteps } from './components/sections/RegistrationSteps';
+import { SponsorsSection } from './components/sections/SponsorsSection';
 import { ScrollProgress } from './components/ui/ScrollProgress';
 import './App.css';
 
@@ -31,6 +32,7 @@ function App() {
         <BrandParticipation onRegisterClick={openRegistrationModal} />
         <BazaarCategories />
         <ExperienceBanner onRegisterClick={openRegistrationModal} />
+        <SponsorsSection />
         <RegistrationSteps />
         <FaqAndContact onRegisterClick={openRegistrationModal} />
       </main>

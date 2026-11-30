@@ -881,6 +881,61 @@
 }
 
 /* ==========================================================================
+   Sponsors Section
+   ========================================================================== */
+.sponsors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.sponsor-slot {
+  background-color: var(--color-cream-50);
+  border: 1.5px dashed rgba(197, 155, 72, 0.65);
+  border-radius: var(--radius-md);
+  padding: 1.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  text-align: center;
+  min-height: 150px;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.sponsor-slot:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-gold-500);
+  box-shadow: var(--shadow-card);
+}
+
+.sponsor-slot__placeholder {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-pine-900);
+}
+
+.sponsor-slot__icon {
+  width: 22px;
+  height: 22px;
+  color: var(--color-gold-600);
+}
+
+.sponsor-slot__label {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.sponsor-slot__status {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-ink-500);
+}
+
+/* ==========================================================================
    Registration Steps
    ========================================================================== */
 .steps-grid {
@@ -1416,7 +1471,8 @@
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1024px) {
-  .categories-grid {
+  .categories-grid,
+  .sponsors-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1442,6 +1498,7 @@
   .highlights-grid,
   .steps-grid,
   .categories-grid,
+  .sponsors-grid,
   .canopy-card__badges {
     grid-template-columns: 1fr;
   }

@@ -22,7 +22,7 @@ export function ExperienceBanner({ onRegisterClick }) {
           <div className="experience-band__badges">
             <Badge tone="gold-outline">
               <Icon name="sparkles" className="experience-band__icon" />
-              <span>Patrocinador Principal: {EVENT_INFO.sponsor}</span>
+              <span>DJs en vivo · Música y cierre de año</span>
             </Badge>
             <Badge tone="gold-outline">
               <Icon name="clock" className="experience-band__icon" />

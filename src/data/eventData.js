@@ -5,12 +5,11 @@ export const EVENT_INFO = {
   venue: 'Plaza Central de la Universidad Santa María',
   shortVenue: 'Plaza Central USM',
   schedule: '12:00 p. m. a 7:30 p. m.',
-  sponsor: 'Empresas Polar',
   expectedAttendees: '500+',
   welcomeCopy:
     '¡Holaaa, usemista! Este diciembre nos vemos en la Plaza Central para celebrar juntos el cierre de año de la Universidad Santa María. Ven con tus panas, descubre los emprendimientos de nuestra comunidad y quédate a bailar. ¡Nuestros DJs ponen la música y tú traes los pasos!',
   brandPitch:
-    'Trae tus productos al bazar y dale a la comunidad usemista la oportunidad de conocerte y comprarte ese día. Contaremos con Empresas Polar como patrocinador principal y esperamos recibir a unos 500 estudiantes.',
+    'Trae tus productos al bazar y dale a la comunidad usemista la oportunidad de conocerte y comprarte ese día. Esperamos recibir a más de 500 estudiantes de todas las facultades.',
   canopyDescription:
     'La inscripción incluye un espacio bajo un toldo compartido de 3 × 3 metros. Tenemos previsto ubicar hasta tres emprendimientos por toldo, según las medidas de cada puesto. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
   canopyExtras:
@@ -21,14 +20,24 @@ export const NAV_LINKS = [
   { label: 'El Evento', href: '#evento' },
   { label: 'Tu Espacio', href: '#espacio' },
   { label: 'Categorías', href: '#categorias' },
+  { label: 'Patrocinadores', href: '#patrocinadores' },
   { label: 'Proceso', href: '#proceso' },
   { label: 'Contacto', href: '#contacto' },
 ];
 
 export const HERO_HIGHLIGHTS = [
   { id: 'attendees', value: '500+', label: 'Estudiantes esperados' },
-  { id: 'sponsor', value: 'Empresas Polar', label: 'Patrocinador principal' },
+  { id: 'music', value: 'DJs en vivo', label: 'Música y ambiente festivo' },
   { id: 'canopy', value: 'Toldos 3 × 3 m', label: 'Hasta 3 emprendimientos por toldo' },
+];
+
+export const SPONSORS = [
+  { id: 'sponsor-1', name: 'Patrocinador 1', status: 'Logo por confirmar' },
+  { id: 'sponsor-2', name: 'Patrocinador 2', status: 'Logo por confirmar' },
+  { id: 'sponsor-3', name: 'Patrocinador 3', status: 'Logo por confirmar' },
+  { id: 'sponsor-4', name: 'Patrocinador 4', status: 'Logo por confirmar' },
+  { id: 'sponsor-5', name: 'Patrocinador 5', status: 'Logo por confirmar' },
+  { id: 'sponsor-6', name: 'Patrocinador 6', status: 'Logo por confirmar' },
 ];
 
 export const CANOPY_ZONES = [
