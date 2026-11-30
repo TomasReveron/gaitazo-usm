@@ -128,6 +128,115 @@ export function OrnamentIcon({ className = '' }) {
   );
 }
 
+export function HolidayRibbonBanner({ children, className = '' }) {
+  return (
+    <div className={`hero__ribbon-wrap ${className}`.trim()}>
+      <svg
+        viewBox="0 0 560 120"
+        fill="none"
+        preserveAspectRatio="none"
+        className="hero__ribbon-svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ribbonMainGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#7A1C1C" />
+            <stop offset="28%" stopColor="#A62626" />
+            <stop offset="50%" stopColor="#B82D2D" />
+            <stop offset="72%" stopColor="#A62626" />
+            <stop offset="100%" stopColor="#7A1C1C" />
+          </linearGradient>
+          <linearGradient id="ribbonTailGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#661313" />
+            <stop offset="100%" stopColor="#992020" />
+          </linearGradient>
+        </defs>
+
+        {/* Left holly leaves */}
+        <path
+          d="M78 44c-18-16-38-18-52-10 8 10 8 18 0 26 16 4 36 0 52-16z"
+          fill="#1B6B3B"
+          stroke="#0F4725"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M74 52c-20 4-36 16-42 30 12 2 22 6 28 14 14-12 20-26 14-44z"
+          fill="#228048"
+          stroke="#0F4725"
+          strokeWidth="1.5"
+        />
+        {/* Right holly leaves */}
+        <path
+          d="M482 44c18-16 38-18 52-10-8 10-8 18 0 26-16 4-36 0-52-16z"
+          fill="#1B6B3B"
+          stroke="#0F4725"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M486 52c20 4 36 16 42 30-12 2-22 6-28 14-14-12-20-26-14-44z"
+          fill="#228048"
+          stroke="#0F4725"
+          strokeWidth="1.5"
+        />
+
+        {/* Left tail & fold */}
+        <path
+          d="M94 64L38 92l18 18-12 10c22-4 44-12 64-24V64H94z"
+          fill="url(#ribbonTailGrad)"
+        />
+        <path
+          d="M52 104c18-5 36-11 54-20"
+          stroke="#E6C578"
+          strokeWidth="1.8"
+          strokeOpacity="0.85"
+        />
+        <path d="M94 74l16 20V74H94z" fill="#470B0B" />
+
+        {/* Right tail & fold */}
+        <path
+          d="M466 64l56 28-18 18 12 10c-22-4-44-12-64-24V64h14z"
+          fill="url(#ribbonTailGrad)"
+        />
+        <path
+          d="M508 104c-18-5-36-11-54-20"
+          stroke="#E6C578"
+          strokeWidth="1.8"
+          strokeOpacity="0.85"
+        />
+        <path d="M466 74l-16 20V74h16z" fill="#470B0B" />
+
+        {/* Main arched ribbon */}
+        <path
+          d="M94 24c110-16 262-16 372 0v54c-110-16-262-16-372 0V24z"
+          fill="url(#ribbonMainGrad)"
+          stroke="#540F0F"
+          strokeWidth="1.4"
+        />
+        {/* Gold inner trim lines */}
+        <path
+          d="M98 30c108-15 256-15 364 0"
+          stroke="#E6C578"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M98 72c108-15 256-15 364 0"
+          stroke="#E6C578"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        {/* Holly berries */}
+        <circle cx="88" cy="48" r="4.5" fill="#B91C1C" stroke="#540F0F" strokeWidth="1" />
+        <circle cx="82" cy="56" r="4" fill="#DC2626" stroke="#540F0F" strokeWidth="1" />
+        <circle cx="472" cy="48" r="4.5" fill="#B91C1C" stroke="#540F0F" strokeWidth="1" />
+        <circle cx="478" cy="56" r="4" fill="#DC2626" stroke="#540F0F" strokeWidth="1" />
+      </svg>
+      <p className="hero__ribbon-text">{children}</p>
+    </div>
+  );
+}
+
 export function PineCorner({ className = '' }) {
   return (
     <svg

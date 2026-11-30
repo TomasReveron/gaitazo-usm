@@ -2,7 +2,12 @@ import polarLogo from '../../assets/polar-logo.webp';
 import { EVENT_INFO } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Countdown } from '../ui/Countdown';
-import { ChristmasGarland, Icon, PineBranchDecor } from '../ui/Icons';
+import {
+  ChristmasGarland,
+  HolidayRibbonBanner,
+  Icon,
+  PineBranchDecor,
+} from '../ui/Icons';
 import { Snowfall } from '../ui/Snowfall';
 
 export function Hero({ onRegisterClick }) {
@@ -24,7 +29,9 @@ export function Hero({ onRegisterClick }) {
 
       <div className="container hero__content">
         <h1 className="hero__title">{EVENT_INFO.title}</h1>
-        <p className="hero__subtitle">{EVENT_INFO.subtitle}</p>
+        <HolidayRibbonBanner className="hero__subtitle">
+          {EVENT_INFO.subtitle}
+        </HolidayRibbonBanner>
 
         <Countdown targetDateIso={EVENT_INFO.targetDateIso} />
 
