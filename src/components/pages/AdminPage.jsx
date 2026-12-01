@@ -163,16 +163,6 @@ function RegistrationAdminCard({
           <span>Electricidad</span>
           <p>{reg.needsElectricity ? `Sí — ${reg.electricityDetails}` : 'No requiere'}</p>
         </div>
-        {reg.category === 'comida' && (
-          <div>
-            <span>Preparación de comida</span>
-            <p>
-              {reg.foodPrepMode === 'en_lugar'
-                ? 'La preparará en el lugar'
-                : 'La llevará lista para servir'}
-            </p>
-          </div>
-        )}
         <div>
           <span>Puesto asignado</span>
           <p>
@@ -429,9 +419,6 @@ export function AdminPage({ onNavigateHome }) {
         effectiveStatus === 'pago_verificado'
     );
     const electricityCount = active.filter(({ reg }) => Boolean(reg.needsElectricity)).length;
-    const cookOnSiteCount = active.filter(
-      ({ reg }) => reg.category === 'comida' && reg.foodPrepMode === 'en_lugar'
-    ).length;
     const estimatedCanopies = Math.ceil(confirmedOrVerified.length / 3);
 
     return {
@@ -441,7 +428,6 @@ export function AdminPage({ onNavigateHome }) {
       verified,
       estimatedCanopies,
       electricityCount,
-      cookOnSiteCount,
     };
   }, [enrichedRegs]);
 
@@ -549,10 +535,6 @@ export function AdminPage({ onNavigateHome }) {
                 <div className="admin-stat-card">
                   <span>Piden electricidad</span>
                   <strong>{logisticsStats.electricityCount}</strong>
-                </div>
-                <div className="admin-stat-card">
-                  <span>Comida en el lugar</span>
-                  <strong>{logisticsStats.cookOnSiteCount}</strong>
                 </div>
               </div>
 

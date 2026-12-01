@@ -1,4 +1,9 @@
 import polarLogo from '../../assets/polar-logo.webp';
+import pepsiLogo from '../../assets/pepsi-logo.png';
+import kabalLogo from '../../assets/KABAL LOGOTIPO POSITIVO PNG.png';
+import contigoLogo from '../../assets/contigo-logo.png';
+import prolatLogo from '../../assets/prolat-logo.png';
+import kePerrosLogo from '../../assets/ke-perros-logo.png';
 import { CAROUSEL_SPONSORS, MAIN_SPONSOR } from '../../data/eventData';
 import { Badge } from '../ui/Badge';
 import { FestiveDivider, Icon } from '../ui/Icons';
@@ -6,6 +11,14 @@ import { ScrollReveal } from '../ui/ScrollReveal';
 import { SectionHeader } from '../ui/SectionHeader';
 
 export function SponsorsSection() {
+  const logoMap = {
+    pepsi: pepsiLogo,
+    kabal: kabalLogo,
+    contigo: contigoLogo,
+    prolat: prolatLogo,
+    'ke-perros': kePerrosLogo,
+  };
+
   const marqueeItems = [...CAROUSEL_SPONSORS, ...CAROUSEL_SPONSORS];
 
   return (
@@ -56,11 +69,25 @@ export function SponsorsSection() {
                   className="sponsor-slide"
                   aria-hidden={index >= CAROUSEL_SPONSORS.length}
                 >
-                  <div className="sponsor-slot__placeholder">
-                    <Icon name="sparkles" className="sponsor-slot__icon" />
-                    <span className="sponsor-slot__label">{sponsor.name}</span>
-                  </div>
-                  <span className="sponsor-slot__status">{sponsor.status}</span>
+                  {sponsor.logo && logoMap[sponsor.id] ? (
+                    <div className="sponsor-slot__logo">
+                      <img
+                        src={logoMap[sponsor.id]}
+                        alt={`Logo de ${sponsor.name}`}
+                        width={200}
+                        height={200}
+                        loading="lazy"
+                        decoding="async"
+                        className="sponsor-slot__img"
+                      />
+                    </div>
+                  ) : (
+                    <div className="sponsor-slot__placeholder">
+                      <Icon name="sparkles" className="sponsor-slot__icon" />
+                      <span className="sponsor-slot__label">{sponsor.name}</span>
+                    </div>
+                  )}
+                  <span className="sponsor-slot__status">{sponsor.name}</span>
                 </div>
               ))}
             </div>

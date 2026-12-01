@@ -14,7 +14,7 @@ export const EVENT_INFO = {
   canopyDescription:
     'La inscripción incluye un espacio bajo un toldo compartido de 3 × 3 metros. Tenemos previsto ubicar hasta tres emprendimientos por toldo, según las medidas de cada puesto. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
   canopyExtras:
-    'Si vendes comida, indícanos si la llevarás lista o si la prepararás en el lugar. Si necesitas electricidad, dinos qué equipo vas a conectar para que podamos confirmar la disponibilidad.',
+    'Si necesitas electricidad, dinos qué equipo vas a conectar para que podamos confirmar la disponibilidad.',
 };
 
 export const NAV_LINKS = [
@@ -41,10 +41,11 @@ export const MAIN_SPONSOR = {
 };
 
 export const CAROUSEL_SPONSORS = [
-  { id: 'pepsi', name: 'Pepsi', status: 'Logo por confirmar' },
-  { id: 'kabal', name: 'Kabal', status: 'Logo por confirmar' },
-  { id: 'deliburger', name: 'Deliburger', status: 'Logo por confirmar' },
-  { id: 'proximo', name: 'Próximo aliado', status: 'Espacio disponible' },
+  { id: 'pepsi', name: 'Pepsi', status: 'Logo por confirmar', logo: 'pepsi-logo.png' },
+  { id: 'kabal', name: 'Kabal', status: 'Logo por confirmar', logo: 'KABAL LOGOTIPO POSITIVO PNG.png' },
+  { id: 'contigo', name: 'Contigo', status: 'Logo por confirmar', logo: 'contigo-logo.png' },
+  { id: 'prolat', name: 'Prolat', status: 'Logo por confirmar', logo: 'prolat-logo.png' },
+  { id: 'ke-perros', name: 'Ke Perros', status: 'Logo por confirmar', logo: 'ke-perros-logo.png' },
 ];
 
 export const CANOPY_ZONES = [
@@ -69,7 +70,7 @@ export const BAZAAR_CATEGORIES = [
   {
     id: 'comida',
     title: 'Gastronomía',
-    description: 'Platos navideños, postres, snacks y cocina preparada o lista para servir.',
+    description: 'Platos navideños, postres, snacks y cocina preparada.',
     icon: 'utensils',
   },
   {
@@ -125,12 +126,6 @@ export const FAQ_ITEMS = [
     question: '¿Qué pasa si mi puesto necesita electricidad?',
     answer:
       'Durante el registro podrás indicar si necesitas toma eléctrica y detallar exactamente qué equipo vas a conectar para que el equipo organizador confirme la disponibilidad antes de asignar tu toldo.',
-  },
-  {
-    id: 'comida',
-    question: 'Si vendo comida, ¿puedo prepararla en el lugar?',
-    answer:
-      'Sí, solo debes especificar en tu registro si llevarás la comida lista para servir o si la prepararás en el lugar para organizar mejor tu ubicación y ventilación.',
   },
   {
     id: 'pago',
@@ -207,5 +202,4 @@ export const REGISTRATION_CHECKLIST = [
   'Productos que ofrecerás al público',
   'Medidas de tu mesa (ancho y fondo) y equipos',
   'Si necesitas electricidad (y qué conectarás)',
-  'Si vendes comida: lista para servir o preparada en el lugar',
 ];

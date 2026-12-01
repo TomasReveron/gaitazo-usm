@@ -29,7 +29,6 @@ const INITIAL_FORM = {
   equipment: '',
   needsElectricity: false,
   electricityDetails: '',
-  foodPrepMode: '',
 };
 
 function validateForm(values) {
@@ -95,10 +94,6 @@ function validateForm(values) {
     errors.electricityDetails = 'Máximo 500 caracteres.';
   }
 
-  if (values.category === 'comida' && !values.foodPrepMode) {
-    errors.foodPrepMode = 'Indica si llevarás la comida lista o la prepararás en el lugar.';
-  }
-
   return errors;
 }
 
@@ -112,9 +107,6 @@ export function RegistrationPage({ onNavigateHome }) {
   const handleFieldChange = (field, nextValue) => {
     setValues((prev) => {
       const updated = { ...prev, [field]: nextValue };
-      if (field === 'category' && nextValue !== 'comida') {
-        updated.foodPrepMode = '';
-      }
       if (field === 'needsElectricity' && !nextValue) {
         updated.electricityDetails = '';
       }
@@ -398,40 +390,6 @@ export function RegistrationPage({ onNavigateHome }) {
                     />
                     {errors.products && <span className="field-error">{errors.products}</span>}
                   </div>
-
-                  {values.category === 'comida' && (
-                    <div className="form-field form-field--highlight">
-                      <span className="form-label-text">
-                        Si vendes comida, ¿la llevas lista o la preparas en el lugar?{' '}
-                        <span className="req">*</span>
-                      </span>
-                      <div className="radio-group" id="reg-foodPrepMode">
-                        <label className="radio-pill">
-                          <input
-                            type="radio"
-                            name="foodPrepMode"
-                            value="lista"
-                            checked={values.foodPrepMode === 'lista'}
-                            onChange={(e) => handleFieldChange('foodPrepMode', e.target.value)}
-                          />
-                          <span>La llevaré lista para servir</span>
-                        </label>
-                        <label className="radio-pill">
-                          <input
-                            type="radio"
-                            name="foodPrepMode"
-                            value="en_lugar"
-                            checked={values.foodPrepMode === 'en_lugar'}
-                            onChange={(e) => handleFieldChange('foodPrepMode', e.target.value)}
-                          />
-                          <span>La prepararé en el lugar</span>
-                        </label>
-                      </div>
-                      {errors.foodPrepMode && (
-                        <span className="field-error">{errors.foodPrepMode}</span>
-                      )}
-                    </div>
-                  )}
                 </div>
 
                 <div className="reg-fieldset">

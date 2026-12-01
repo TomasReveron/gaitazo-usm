@@ -56,7 +56,7 @@ export function CanopyDiagram() {
           <Icon name="utensils" className="canopy-req__icon" />
           <div>
             <strong>Gastronomía</strong>
-            <span>Comida lista o preparada en el lugar</span>
+            <span>Platos navideños, postres y snacks</span>
           </div>
         </div>
       </div>
