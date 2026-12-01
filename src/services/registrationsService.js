@@ -1,8 +1,11 @@
 import {
   collection,
   doc,
+  getCountFromServer,
   getDoc,
+  query,
   serverTimestamp,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -63,6 +66,18 @@ export async function submitRegistration(values) {
   await batch.commit();
 
   return { id: regRef.id, ...registrationPayload };
+}
+
+export const MAX_BOOTH_SPOTS = 23;
+
+export async function getRemainingSpots() {
+  const q = query(
+    collection(db, 'boothPasses'),
+    where('status', '==', 'pago_verificado')
+  );
+  const snapshot = await getCountFromServer(q);
+  const confirmedCount = snapshot.data().count;
+  return Math.max(0, MAX_BOOTH_SPOTS - confirmedCount);
 }
 
 export async function getBoothPassByToken(passToken) {

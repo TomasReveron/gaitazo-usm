@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EVENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
-import { submitRegistration } from '../../services/registrationsService';
+import {
+  getRemainingSpots,
+  MAX_BOOTH_SPOTS,
+  submitRegistration,
+} from '../../services/registrationsService';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { CustomSelect } from '../ui/CustomSelect';
@@ -103,6 +107,19 @@ export function RegistrationPage({ onNavigateHome }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState(null);
+  const [remainingSpots, setRemainingSpots] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getRemainingSpots()
+      .then((spots) => {
+        if (active) setRemainingSpots(spots);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleFieldChange = (field, nextValue) => {
     setValues((prev) => {
@@ -181,6 +198,20 @@ export function RegistrationPage({ onNavigateHome }) {
           <p className="reg-hero__desc">
             Completa los datos de tu marca para evaluar las medidas de tu puesto bajo el toldo compartido de 3 × 3 metros y confirmar disponibilidad.
           </p>
+
+          {remainingSpots !== null && (
+            <Badge
+              tone={remainingSpots > 0 ? 'gold-outline' : 'burgundy'}
+              className="reg-hero__badge"
+              style={{ marginTop: '1rem' }}
+            >
+              <span>
+                {remainingSpots > 0
+                  ? `Quedan ${remainingSpots} de ${MAX_BOOTH_SPOTS} cupos disponibles`
+                  : `Cupos agotados (0 de ${MAX_BOOTH_SPOTS} disponibles)`}
+              </span>
+            </Badge>
+          )}
         </div>
       </section>
 

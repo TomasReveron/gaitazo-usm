@@ -318,9 +318,9 @@ service cloud.firestore {
 
     // Non-PII Digital Booth Pass & Step 2 payment status tracker, indexed by unguessable passToken
     match /boothPasses/{passToken} {
-      // Only someone holding the exact unguessable passToken may fetch that single pass; public listing is blocked
+      // Exact-token holders may fetch a single pass; public listing/counting is restricted to verified passes
       allow get: if true;
-      allow list: if isAdmin();
+      allow list: if isAdmin() || resource.data.status == 'pago_verificado';
 
       // Public users may create a booth pass on Step 1 submission with initial status and blank assignment fields;
       // verified admins may also generate passes for legacy registrations
