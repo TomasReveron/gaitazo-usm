@@ -34,6 +34,7 @@ export async function submitRegistration(values) {
     equipment: values.equipment.trim(),
     needsElectricity: Boolean(values.needsElectricity),
     electricityDetails: values.needsElectricity ? values.electricityDetails.trim() : '',
+    foodPrepMode: values.foodPrepMode || 'no_aplica',
     status: 'recibida',
     passToken,
     assignedCanopy: '',
