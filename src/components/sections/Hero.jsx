@@ -1,5 +1,5 @@
 import polarLogo from '../../assets/polar-logo.webp';
-import { EVENT_INFO } from '../../data/eventData';
+import { EVENT_INFO, REGISTRATIONS_OPEN } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Countdown } from '../ui/Countdown';
 import {
@@ -53,8 +53,13 @@ export function Hero({ onRegisterClick }) {
         <p className="hero__cta-prompt">{EVENT_INFO.ctaPrompt}</p>
 
         <div className="hero__cta-group">
-          <Button variant="crimson" size="lg" onClick={onRegisterClick}>
-            Registrar mi emprendimiento
+          <Button
+            variant="crimson"
+            size="lg"
+            onClick={onRegisterClick}
+            disabled={!REGISTRATIONS_OPEN}
+          >
+            {REGISTRATIONS_OPEN ? 'Registrar mi emprendimiento' : 'Inscripciones cerradas'}
           </Button>
           <Button variant="outline-light" size="lg" href="#espacio">
             Ver espacios disponibles

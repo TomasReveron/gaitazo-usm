@@ -135,6 +135,18 @@ button {
   transform: translateY(0);
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn:disabled:hover,
+.btn:disabled:active {
+  transform: none;
+}
+
 .btn--sm {
   padding: 0.55rem 1.15rem;
   font-size: 0.875rem;
@@ -157,7 +169,7 @@ button {
   box-shadow: var(--shadow-cta);
 }
 
-.btn--crimson:hover {
+.btn--crimson:not(:disabled):hover {
   background-color: var(--color-crimson-600);
   border-color: var(--color-gold-400);
 }
@@ -168,7 +180,7 @@ button {
   border-color: var(--color-gold-400);
 }
 
-.btn--gold:hover {
+.btn--gold:not(:disabled):hover {
   background-color: var(--color-gold-400);
 }
 

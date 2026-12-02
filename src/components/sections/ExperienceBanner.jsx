@@ -1,4 +1,4 @@
-import { EVENT_INFO } from '../../data/eventData';
+import { EVENT_INFO, REGISTRATIONS_OPEN } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon, PineBranchDecor } from '../ui/Icons';
 import { ScrollReveal } from '../ui/ScrollReveal';
@@ -31,8 +31,13 @@ export function ExperienceBanner({ onRegisterClick }) {
             <p className="experience-card__body">
               Esperamos recibir a más de 500 estudiantes de todas las facultades en una jornada pensada para comprar regalos navideños, disfrutar gastronomía y celebrar juntos.
             </p>
-            <Button variant="gold" size="md" onClick={onRegisterClick}>
-              Postular mi emprendimiento
+            <Button
+              variant="gold"
+              size="md"
+              onClick={onRegisterClick}
+              disabled={!REGISTRATIONS_OPEN}
+            >
+              {REGISTRATIONS_OPEN ? 'Postular mi emprendimiento' : 'Inscripciones cerradas'}
             </Button>
           </div>
         </ScrollReveal>

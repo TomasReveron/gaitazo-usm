@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EVENT_INFO, USEMISTAS_CONTACTS } from '../../data/eventData';
+import { EVENT_INFO, REGISTRATIONS_OPEN, USEMISTAS_CONTACTS } from '../../data/eventData';
 import {
   getRemainingSpots,
   MAX_BOOTH_SPOTS,
@@ -110,6 +110,7 @@ export function RegistrationPage({ onNavigateHome }) {
   const [remainingSpots, setRemainingSpots] = useState(null);
 
   useEffect(() => {
+    if (!REGISTRATIONS_OPEN) return;
     let active = true;
     getRemainingSpots()
       .then((spots) => {
@@ -217,7 +218,42 @@ export function RegistrationPage({ onNavigateHome }) {
 
       <section className="section section--cream">
         <div className="container">
-          {submittedRecord ? (
+          {!REGISTRATIONS_OPEN ? (
+            <div className="reg-success-wrap">
+              <EditorialCard withPineCorners hoverable={false} className="reg-success-card">
+                <OrnamentIcon className="reg-success-card__ornament" />
+                <span className="reg-success-card__eyebrow">Registro pausado</span>
+                <h2 className="reg-success-card__title">Inscripciones cerradas por ahora</h2>
+
+                <p className="reg-success-card__message">
+                  En este momento no estamos recibiendo nuevas postulaciones para el Bazar Navideño USM. Si tienes alguna consulta, puedes comunicarte con el equipo de <strong>+Usemistas</strong> por WhatsApp.
+                </p>
+
+                <div className="reg-success-wa-list">
+                  {USEMISTAS_CONTACTS.map((contact) => (
+                    <a
+                      key={contact.id}
+                      href={contact.whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="modal-finance__chip"
+                    >
+                      <Icon name="whatsapp" className="modal-finance__icon" />
+                      <span>
+                        {contact.name} ({contact.displayPhone})
+                      </span>
+                    </a>
+                  ))}
+                </div>
+
+                <div className="reg-success-actions">
+                  <Button variant="crimson" size="md" onClick={() => onNavigateHome('#inicio')}>
+                    Volver a la página principal
+                  </Button>
+                </div>
+              </EditorialCard>
+            </div>
+          ) : submittedRecord ? (
             <div className="reg-success-wrap">
               <EditorialCard withPineCorners hoverable={false} className="reg-success-card">
                 <OrnamentIcon className="reg-success-card__ornament" />

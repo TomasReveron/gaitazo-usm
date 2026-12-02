@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EVENT_INFO, NAV_LINKS } from '../../data/eventData';
+import { EVENT_INFO, NAV_LINKS, REGISTRATIONS_OPEN } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon, UsmCrest } from '../ui/Icons';
 
@@ -56,9 +56,10 @@ export function Navbar({ isSubPage = false, onRegisterClick, onNavigateHome }) {
             variant="crimson"
             size="sm"
             onClick={onRegisterClick}
+            disabled={!REGISTRATIONS_OPEN}
             className="navbar__cta"
           >
-            Registrar mi emprendimiento
+            {REGISTRATIONS_OPEN ? 'Registrar mi emprendimiento' : 'Inscripciones cerradas'}
           </Button>
           <button
             type="button"
@@ -88,12 +89,13 @@ export function Navbar({ isSubPage = false, onRegisterClick, onNavigateHome }) {
             <Button
               variant="crimson"
               size="md"
+              disabled={!REGISTRATIONS_OPEN}
               onClick={() => {
                 setMenuOpen(false);
                 onRegisterClick();
               }}
             >
-              Registrar mi emprendimiento
+              {REGISTRATIONS_OPEN ? 'Registrar mi emprendimiento' : 'Inscripciones cerradas'}
             </Button>
           </div>
         </div>

@@ -9,6 +9,7 @@ import { Navbar } from './components/sections/Navbar';
 import { RegistrationSteps } from './components/sections/RegistrationSteps';
 import { SponsorsSection } from './components/sections/SponsorsSection';
 import { ScrollProgress } from './components/ui/ScrollProgress';
+import { REGISTRATIONS_OPEN } from './data/eventData';
 import './App.css';
 
 const RegistrationPage = lazy(() =>
@@ -49,6 +50,7 @@ function App() {
   }, []);
 
   const navigateToRegistro = useCallback(() => {
+    if (!REGISTRATIONS_OPEN) return;
     if (window.location.pathname !== '/registro') {
       window.history.pushState({}, '', '/registro');
       setRoute('/registro');

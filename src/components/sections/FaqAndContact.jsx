@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FAQ_ITEMS, USEMISTAS_CONTACTS } from '../../data/eventData';
+import { FAQ_ITEMS, REGISTRATIONS_OPEN, USEMISTAS_CONTACTS } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { Icon, OrnamentIcon } from '../ui/Icons';
 import { ScrollReveal } from '../ui/ScrollReveal';
@@ -63,8 +63,13 @@ export function FaqAndContact({ onRegisterClick }) {
             <p className="cta-box__desc">
               Asegura la presencia de tu emprendimiento frente a la comunidad de la Universidad Santa María.
             </p>
-            <Button variant="gold" size="lg" onClick={onRegisterClick}>
-              Registrar mi emprendimiento
+            <Button
+              variant="gold"
+              size="lg"
+              onClick={onRegisterClick}
+              disabled={!REGISTRATIONS_OPEN}
+            >
+              {REGISTRATIONS_OPEN ? 'Registrar mi emprendimiento' : 'Inscripciones cerradas'}
             </Button>
           </div>
 

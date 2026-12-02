@@ -1,4 +1,4 @@
-import { EVENT_INFO, HERO_HIGHLIGHTS } from '../../data/eventData';
+import { EVENT_INFO, HERO_HIGHLIGHTS, REGISTRATIONS_OPEN } from '../../data/eventData';
 import { Button } from '../ui/Button';
 import { EditorialCard } from '../ui/EditorialCard';
 import { ScrollReveal } from '../ui/ScrollReveal';
@@ -35,8 +35,13 @@ export function BrandParticipation({ onRegisterClick }) {
             </div>
 
             <div className="brand-split__cta">
-              <Button variant="crimson" size="md" onClick={onRegisterClick}>
-                Registrar mi emprendimiento
+              <Button
+                variant="crimson"
+                size="md"
+                onClick={onRegisterClick}
+                disabled={!REGISTRATIONS_OPEN}
+              >
+                {REGISTRATIONS_OPEN ? 'Registrar mi emprendimiento' : 'Inscripciones cerradas'}
               </Button>
             </div>
           </ScrollReveal>

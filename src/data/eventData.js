@@ -1,3 +1,5 @@
+export const REGISTRATIONS_OPEN = false;
+
 export const EVENT_INFO = {
   title: 'Bazar Navideño USM',
   subtitle: 'Uniendo facultades',
