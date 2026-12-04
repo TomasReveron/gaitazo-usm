@@ -14,7 +14,7 @@ service cloud.firestore {
     //
     // Collection: registrations
     // Document ID: {registrationId} (1..128 chars)
-    // Fields (19 required, strict schema):
+    // Fields (19 required, 2 optional, strict schema):
     //   - firstName: string (required, trimmed 1..80 chars) - Applicant's first name (PII)
     //   - lastName: string (required, trimmed 1..80 chars) - Applicant's last name (PII)
     //   - cedula: string (required, trimmed 4..25 chars) - National ID (PII)
@@ -35,11 +35,13 @@ service cloud.firestore {
     //   - assignedSpot: string (required, 0..60 chars; MUST be '' on create) - Assigned spot inside canopy
     //   - adminNote: string (required, 0..500 chars; MUST be '' on create) - Organizer note
     //   - createdAt: timestamp (required, immutable; MUST equal request.time on create)
+    //   - requestedTables: int (optional, 0..10) - Requested extra tables
+    //   - requestedChairs: int (optional, 0..10) - Requested extra chairs
     //
     // Collection: boothPasses
     // Document ID: {passToken} (unguessable secret token, 16..64 chars, no leading/trailing spaces)
     // Note: Contains ZERO PII so exact-token holders can view their Digital Booth Pass and submit Step 2 payment.
-    // Fields (11 required, strict schema):
+    // Fields (11 required, 2 optional, strict schema):
     //   - registrationId: string (required, immutable, trimmed 1..128 chars) - Linked registration document ID
     //   - brandName: string (required, immutable, trimmed 1..120 chars) - Entrepreneur brand name
     //   - category: string (required, enum: ['comida', 'bebidas', 'ropa', 'artesania', 'regalos', 'otro'])
@@ -53,10 +55,12 @@ service cloud.firestore {
     //   - assignedSpot: string (required, 0..60 chars; MUST be '' on public create) - Assigned spot inside canopy
     //   - adminNote: string (required, 0..500 chars; MUST be '' on public create; must never store PII) - Public pass note from organizers
     //   - createdAt: timestamp (required, immutable; MUST equal request.time on public create)
+    //   - requestedTables: int (optional, 0..10) - Requested extra tables
+    //   - requestedChairs: int (optional, 0..10) - Requested extra chairs
     //
     // Collection: paymentSubmissions
     // Document ID: {submissionId} (1..128 chars)
-    // Fields (10 required, strict schema):
+    // Fields (10 required, 3 optional, strict schema):
     //   - registrationId: string (required, trimmed 1..128 chars) - Linked registration document ID
     //   - brandName: string (required, trimmed 1..120 chars) - Entrepreneur brand name
     //   - paymentMethod: string (required, trimmed 1..60 chars) - Payment method used
@@ -68,6 +72,9 @@ service cloud.firestore {
     //   - status: string (required; MUST be 'pendiente' on create; admin update enum:
     //       ['pendiente', 'en_revision', 'verificado', 'aprobado', 'rechazado', 'anulado'])
     //   - createdAt: timestamp (required, immutable; MUST equal request.time on create)
+    //   - extraTables: int (optional, 0..10) - Extra tables included in payment
+    //   - extraChairs: int (optional, 0..10) - Extra chairs included in payment
+    //   - totalUsd: number (optional, > 0 && <= 10000) - Total payment amount in USD
     //
     // Collection: config
     // Document ID: {docId} (1..128 chars, e.g., 'event', 'payment')
@@ -131,6 +138,14 @@ service cloud.firestore {
         data[field] <= maxVal;
     }
 
+    // Validate an optional integer field within an inclusive range when present
+    function isValidOptionalIntInRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is int &&
+          data[field] >= minVal &&
+          data[field] <= maxVal);
+    }
+
     // Validate that immutable fields have not changed on update
     function areImmutableFieldsUnchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
@@ -162,7 +177,7 @@ service cloud.firestore {
     // ===============================================================
 
     function isValidRegistration(data) {
-      let allowedFields = [
+      let requiredFields = [
         'firstName',
         'lastName',
         'cedula',
@@ -183,9 +198,32 @@ service cloud.firestore {
         'adminNote',
         'createdAt'
       ];
+      let allowedFields = [
+        'firstName',
+        'lastName',
+        'cedula',
+        'whatsapp',
+        'brandName',
+        'category',
+        'products',
+        'tableWidthCm',
+        'tableDepthCm',
+        'equipment',
+        'needsElectricity',
+        'electricityDetails',
+        'foodPrepMode',
+        'status',
+        'passToken',
+        'assignedCanopy',
+        'assignedSpot',
+        'adminNote',
+        'createdAt',
+        'requestedTables',
+        'requestedChairs'
+      ];
       let validFoodPrepModes = ['no_aplica', 'lista', 'en_lugar'];
 
-      return hasRequiredFields(data, allowedFields) &&
+      return hasRequiredFields(data, requiredFields) &&
         hasOnlyAllowedFields(data, allowedFields) &&
         validTrimmedStringLength(data, 'firstName', 1, 80) &&
         validTrimmedStringLength(data, 'lastName', 1, 80) &&
@@ -206,11 +244,13 @@ service cloud.firestore {
         validStringLength(data, 'assignedCanopy', 0, 60) &&
         validStringLength(data, 'assignedSpot', 0, 60) &&
         validStringLength(data, 'adminNote', 0, 500) &&
-        data.createdAt is timestamp;
+        data.createdAt is timestamp &&
+        isValidOptionalIntInRange(data, 'requestedTables', 0, 10) &&
+        isValidOptionalIntInRange(data, 'requestedChairs', 0, 10);
     }
 
     function isValidBoothPass(data) {
-      let allowedFields = [
+      let requiredFields = [
         'registrationId',
         'brandName',
         'category',
@@ -223,8 +263,23 @@ service cloud.firestore {
         'adminNote',
         'createdAt'
       ];
+      let allowedFields = [
+        'registrationId',
+        'brandName',
+        'category',
+        'tableWidthCm',
+        'tableDepthCm',
+        'needsElectricity',
+        'status',
+        'assignedCanopy',
+        'assignedSpot',
+        'adminNote',
+        'createdAt',
+        'requestedTables',
+        'requestedChairs'
+      ];
 
-      return hasRequiredFields(data, allowedFields) &&
+      return hasRequiredFields(data, requiredFields) &&
         hasOnlyAllowedFields(data, allowedFields) &&
         validTrimmedStringLength(data, 'registrationId', 1, 128) &&
         validTrimmedStringLength(data, 'brandName', 1, 120) &&
@@ -236,11 +291,13 @@ service cloud.firestore {
         validStringLength(data, 'assignedCanopy', 0, 60) &&
         validStringLength(data, 'assignedSpot', 0, 60) &&
         validStringLength(data, 'adminNote', 0, 500) &&
-        data.createdAt is timestamp;
+        data.createdAt is timestamp &&
+        isValidOptionalIntInRange(data, 'requestedTables', 0, 10) &&
+        isValidOptionalIntInRange(data, 'requestedChairs', 0, 10);
     }
 
     function isValidPaymentSubmission(data) {
-      let allowedFields = [
+      let requiredFields = [
         'registrationId',
         'brandName',
         'paymentMethod',
@@ -252,6 +309,21 @@ service cloud.firestore {
         'status',
         'createdAt'
       ];
+      let allowedFields = [
+        'registrationId',
+        'brandName',
+        'paymentMethod',
+        'bank',
+        'referenceNumber',
+        'amountBs',
+        'payerPhone',
+        'receiptDataUrl',
+        'status',
+        'createdAt',
+        'extraTables',
+        'extraChairs',
+        'totalUsd'
+      ];
       let validStatuses = [
         'pendiente',
         'en_revision',
@@ -261,7 +333,7 @@ service cloud.firestore {
         'anulado'
       ];
 
-      return hasRequiredFields(data, allowedFields) &&
+      return hasRequiredFields(data, requiredFields) &&
         hasOnlyAllowedFields(data, allowedFields) &&
         validTrimmedStringLength(data, 'registrationId', 1, 128) &&
         validTrimmedStringLength(data, 'brandName', 1, 120) &&
@@ -276,7 +348,10 @@ service cloud.firestore {
         data.receiptDataUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$') &&
         data.status is string &&
         data.status in validStatuses &&
-        data.createdAt is timestamp;
+        data.createdAt is timestamp &&
+        isValidOptionalIntInRange(data, 'extraTables', 0, 10) &&
+        isValidOptionalIntInRange(data, 'extraChairs', 0, 10) &&
+        (!('totalUsd' in data) || isPositiveInRange(data, 'totalUsd', 10000));
     }
 
     function isValidConfig(data) {

@@ -10,11 +10,11 @@ export function CanopyDiagram() {
   return (
     <div className="canopy-card">
       <div className="canopy-card__header">
-        <h3 className="canopy-card__title">Toldo Compartido 3 × 3 m</h3>
-        <span className="canopy-card__tag">Hasta 3 emprendimientos</span>
+        <h3 className="canopy-card__title">Toldo 3 × 3 m</h3>
+        <span className="canopy-card__tag">Distribución el día del evento</span>
       </div>
 
-      <div className="canopy-blueprint" aria-label="Distribución de toldo compartido 3 por 3 metros">
+      <div className="canopy-blueprint" aria-label="Diagrama referencial de toldo 3 por 3 metros">
         <span className="canopy-blueprint__dim-top">3 m de ancho</span>
         <div className="canopy-blueprint__body">
           <span className="canopy-blueprint__dim-left">3 m de fondo</span>
@@ -32,7 +32,7 @@ export function CanopyDiagram() {
                   onMouseEnter={() => setActiveZoneId(zone.id)}
                 >
                   <span className="canopy-zone__name">{zone.label}</span>
-                  <span className="canopy-zone__sub">Puesto asignado</span>
+                  <span className="canopy-zone__sub">Zona referencial</span>
                 </button>
               );
             })}

@@ -1,20 +1,20 @@
-export const REGISTRATIONS_OPEN = false;
+export const REGISTRATIONS_OPEN = true;
 
 export const EVENT_INFO = {
   title: 'Bazar Navideño USM',
   subtitle: 'Uniendo facultades',
   venue: 'Plaza Central de la Universidad Santa María',
   shortVenue: 'Plaza Central USM',
-  confirmedDate: 'Jueves 3 de diciembre',
+  confirmedDate: 'Miércoles 9 de diciembre',
   schedule: '12:00 p. m. a 7:30 p. m.',
-  targetDateIso: '2026-12-03T12:00:00-04:00', // Fecha tentativa (por confirmar)
+  targetDateIso: '2026-12-09T12:00:00-04:00', // Fecha confirmada
   ctaPrompt: '¿Quieres formar parte?',
   mainSponsor: 'Empresas Polar',
   expectedAttendees: '500+',
   brandPitch:
     'Trae tus productos al bazar y dale a la comunidad usemista la oportunidad de conocerte y comprarte ese día.',
   canopyDescription:
-    'La inscripción incluye un espacio bajo un toldo compartido de 3 × 3 metros. Tenemos previsto ubicar hasta tres emprendimientos por toldo, según las medidas de cada puesto. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
+    'La inscripción incluye un espacio bajo un toldo de 3 × 3 metros. La distribución exacta de los puestos dentro de los toldos se definirá el día del evento según las medidas de cada emprendimiento. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
   canopyExtras:
     'Si vendes comida, deberas llevarla lista para servir, no se permitira prepararla en el lugar. Si necesitas electricidad, dinos qué equipo vas a conectar para que podamos confirmar la disponibilidad.',
 };
@@ -31,7 +31,7 @@ export const NAV_LINKS = [
 export const HERO_HIGHLIGHTS = [
   { id: 'attendees', value: '500+', label: 'Estudiantes esperados' },
   { id: 'music', value: 'DJs en vivo', label: 'Música y ambiente festivo' },
-  { id: 'canopy', value: 'Toldos 3 × 3 m', label: 'Hasta 3 emprendimientos por toldo' },
+  { id: 'canopy', value: 'Toldos 3 × 3 m', label: 'Ubicación definida el día del evento' },
 ];
 
 export const MAIN_SPONSOR = {
@@ -54,17 +54,17 @@ export const CANOPY_ZONES = [
   {
     id: 'espacio-1',
     label: 'Espacio 1',
-    note: 'Ubicación lateral izquierda dentro del toldo compartido de 3 × 3 m.',
+    note: 'Zona lateral izquierda referencial dentro del toldo de 3 × 3 m; la distribución final se define el día del evento.',
   },
   {
     id: 'espacio-2',
     label: 'Espacio 2',
-    note: 'Ubicación central adaptada según ancho y fondo de tu mesa.',
+    note: 'Zona central referencial adaptada según ancho y fondo de tu mesa el día del evento.',
   },
   {
     id: 'espacio-3',
     label: 'Espacio 3',
-    note: 'Ubicación lateral derecha; permite hasta 3 marcas por toldo.',
+    note: 'Zona lateral derecha referencial dentro del toldo de 3 × 3 m; la ubicación exacta se define ese día.',
   },
 ];
 
@@ -106,7 +106,7 @@ export const REGISTRATION_STEPS = [
     step: '02',
     title: 'Confirmación por WhatsApp',
     description:
-      'El equipo organizador revisa tu puesto dentro del toldo 3 × 3 m y valida la disponibilidad eléctrica para tus equipos.',
+      'El equipo organizador revisa tu puesto para el toldo 3 × 3 m y valida la disponibilidad eléctrica para tus equipos.',
   },
   {
     step: '03',
@@ -119,9 +119,9 @@ export const REGISTRATION_STEPS = [
 export const FAQ_ITEMS = [
   {
     id: 'mesa-sillas',
-    question: '¿Qué incluye el toldo y debo indicar mis medidas?',
+    question: '¿Qué incluye el toldo y puedo solicitar mesas o sillas?',
     answer:
-      'Tu inscripción te asigna un espacio bajo un toldo compartido de 3 × 3 metros (hasta tres emprendimientos por toldo). Por eso en el registro te pediremos el ancho y fondo exactos de tu mesa y los equipos que llevarás.',
+      'Tu inscripción incluye un espacio bajo un toldo de 3 × 3 metros (la distribución exacta dentro de los toldos se definirá el día del evento). Por eso en el registro te pediremos el ancho y fondo de tu mesa. Si necesitas mobiliario, puedes solicitar mesas adicionales ($12 USD c/u) o sillas ($5 USD c/u) a tasa BCV en el registro o al momento de pagar.',
   },
   {
     id: 'electricidad',
@@ -131,9 +131,9 @@ export const FAQ_ITEMS = [
   },
   {
     id: 'pago',
-    question: '¿Cuándo se realiza el pago de la inscripción?',
+    question: '¿Cuándo se realiza el pago de la inscripción y cuál es el precio?',
     answer:
-      'Primero envías tu registro. Nuestro equipo confirmará el espacio disponible por WhatsApp y te indicará el monto y los datos bancarios correspondientes para verificar tu referencia de pago.',
+      'La inscripción por emprendimiento es de $42 USD calculados a la tasa oficial del BCV del día. Primero envías tu registro; nuestro equipo confirmará el espacio disponible por WhatsApp y te habilitará el Pago Móvil con el monto en bolívares y los datos bancarios correspondientes.',
   },
 ];
 
@@ -160,6 +160,10 @@ export const PAYMENT_INFO = {
   bankCode: '0104',
   phone: '0424-2078321',
   cedula: '28.101.014',
+  priceUsd: 42,
+  extraTableUsd: 12,
+  extraChairUsd: 5,
+  rateSource: 'BCV',
 };
 
 export const VENEZUELA_BANKS = [

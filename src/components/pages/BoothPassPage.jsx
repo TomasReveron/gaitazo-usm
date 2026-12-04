@@ -7,12 +7,14 @@ import {
   USEMISTAS_CONTACTS,
   VENEZUELA_BANKS,
 } from '../../data/eventData';
+import { useBcvRate } from '../../hooks/useBcvRate';
 import { getBoothPassByToken, submitPaymentForPass } from '../../services/registrationsService';
 import { compressReceiptImage } from '../../utils/imageCompress';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { CustomSelect } from '../ui/CustomSelect';
 import { EditorialCard } from '../ui/EditorialCard';
+import { FurnitureAddonSelector } from '../ui/FurnitureAddonSelector';
 import { FestiveDivider, Icon, OrnamentIcon, PineBranchDecor } from '../ui/Icons';
 
 const STATUS_META = {
@@ -36,9 +38,20 @@ export function BoothPassPage({ onNavigateHome }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
+  const [extraTables, setExtraTables] = useState(0);
+  const [extraChairs, setExtraChairs] = useState(0);
+
+  const totalUsd =
+    PAYMENT_INFO.priceUsd +
+    extraTables * PAYMENT_INFO.extraTableUsd +
+    extraChairs * PAYMENT_INFO.extraChairUsd;
+
+  const bcv = useBcvRate(totalUsd);
+
   const [bank, setBank] = useState('');
   const [payerPhone, setPayerPhone] = useState('');
   const [amountBs, setAmountBs] = useState('');
+  const [amountTouched, setAmountTouched] = useState(false);
   const [referenceNumber, setReferenceNumber] = useState('');
   const [receiptDataUrl, setReceiptDataUrl] = useState('');
   const [receiptFileName, setReceiptFileName] = useState('');
@@ -67,6 +80,8 @@ export function BoothPassPage({ onNavigateHome }) {
           setLoadError('Este enlace no corresponde a un registro activo.');
         } else {
           setPassData(data);
+          setExtraTables(Number(data.requestedTables) || 0);
+          setExtraChairs(Number(data.requestedChairs) || 0);
         }
       } catch (error) {
         console.error('Error al cargar el pase:', error);
@@ -118,6 +133,12 @@ export function BoothPassPage({ onNavigateHome }) {
     }
   };
 
+  const displayedAmountBs = amountTouched
+    ? amountBs
+    : bcv.amountBs !== null
+      ? bcv.amountBs.toFixed(2)
+      : amountBs;
+
   const handlePaymentSubmit = async (event) => {
     event.preventDefault();
     setPaymentError('');
@@ -125,8 +146,13 @@ export function BoothPassPage({ onNavigateHome }) {
     const nextErrors = {};
     if (!bank.trim()) nextErrors.bank = 'Indica el banco desde donde realizaste el Pago Móvil.';
     if (payerPhone.trim().length < 7) nextErrors.payerPhone = 'Ingresa el teléfono pagador.';
-    const parsedAmount = Number(amountBs);
-    if (!amountBs || Number.isNaN(parsedAmount) || parsedAmount <= 0 || parsedAmount > 100000000) {
+    const parsedAmount = Number(displayedAmountBs);
+    if (
+      !displayedAmountBs ||
+      Number.isNaN(parsedAmount) ||
+      parsedAmount <= 0 ||
+      parsedAmount > 100000000
+    ) {
       nextErrors.amountBs = 'Ingresa el monto exacto pagado en Bs.';
     }
     if (referenceNumber.trim().length < 4) {
@@ -152,6 +178,9 @@ export function BoothPassPage({ onNavigateHome }) {
         amountBs: parsedAmount,
         payerPhone,
         receiptDataUrl,
+        extraTables,
+        extraChairs,
+        totalUsd,
       });
       setPassData((prev) => ({ ...prev, status: 'pago_en_revision' }));
     } catch (error) {
@@ -253,8 +282,23 @@ export function BoothPassPage({ onNavigateHome }) {
                     <Badge tone="crimson">{meta.label}</Badge>
                     <h2 className="pass-card__title">Paso 2: Realiza tu Pago Móvil</h2>
                     <p className="pass-card__lead">
-                      Tu espacio en el Bazar Navideño USM fue pre-aprobado. Realiza el Pago Móvil por el monto indicado por WhatsApp y registra los datos de tu comprobante.
+                      Tu espacio en el Bazar Navideño USM fue pre-aprobado. Realiza el Pago Móvil por ${totalUsd} USD a tasa oficial {PAYMENT_INFO.rateSource} y registra los datos de tu comprobante.
                     </p>
+
+                    <FurnitureAddonSelector
+                      tables={extraTables}
+                      chairs={extraChairs}
+                      onTablesChange={(next) => {
+                        setExtraTables(next);
+                        setAmountTouched(false);
+                      }}
+                      onChairsChange={(next) => {
+                        setExtraChairs(next);
+                        setAmountTouched(false);
+                      }}
+                      title="¿Deseas agregar mesas o sillas?"
+                      subtitle="Ajusta el mobiliario adicional antes de transferir; el monto en Bs. se actualiza automáticamente."
+                    />
 
                     <div className="bank-box">
                       <div className="bank-box__header">
@@ -298,6 +342,43 @@ export function BoothPassPage({ onNavigateHome }) {
                             >
                               {copiedField === 'cedula' ? 'Copiado ✓' : 'Copiar'}
                             </button>
+                          </div>
+                        </div>
+
+                        <div className="bank-row bank-row--amount">
+                          <div>
+                            <span>Monto (${totalUsd} {PAYMENT_INFO.rateSource})</span>
+                            {(extraTables > 0 || extraChairs > 0) && (
+                              <small className="bank-row__sub">
+                                Puesto ${PAYMENT_INFO.priceUsd}
+                                {extraTables > 0
+                                  ? ` + ${extraTables} mesa${extraTables > 1 ? 's' : ''}`
+                                  : ''}
+                                {extraChairs > 0
+                                  ? ` + ${extraChairs} silla${extraChairs > 1 ? 's' : ''}`
+                                  : ''}
+                              </small>
+                            )}
+                          </div>
+                          <div className="bank-row__val">
+                            {bcv.amountBsFormatted ? (
+                              <>
+                                <strong>{bcv.amountBsFormatted}</strong>
+                                <button
+                                  type="button"
+                                  className="copy-chip"
+                                  onClick={() => handleCopy('amount', bcv.amountBs.toFixed(2))}
+                                >
+                                  {copiedField === 'amount' ? 'Copiado ✓' : 'Copiar'}
+                                </button>
+                              </>
+                            ) : (
+                              <strong>
+                                {bcv.loading
+                                  ? 'Consultando BCV...'
+                                  : `$${totalUsd} a tasa BCV del día`}
+                              </strong>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -361,8 +442,9 @@ export function BoothPassPage({ onNavigateHome }) {
                           min="1"
                           required
                           placeholder="Monto exacto en Bs."
-                          value={amountBs}
+                          value={displayedAmountBs}
                           onChange={(e) => {
+                            setAmountTouched(true);
                             setAmountBs(e.target.value);
                             setFormErrors((p) => ({ ...p, amountBs: '' }));
                           }}

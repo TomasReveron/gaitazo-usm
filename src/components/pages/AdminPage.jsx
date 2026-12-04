@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PAYMENT_INFO } from '../../data/eventData';
 import {
   fetchAdminDashboardData,
   loginAdmin,
   logoutAdmin,
   subscribeAdminAuth,
+  updateRegistrationFurniture,
   updateRegistrationStatus,
 } from '../../services/adminService';
+import { MAX_BOOTH_SPOTS } from '../../services/registrationsService';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { EditorialCard } from '../ui/EditorialCard';
@@ -49,6 +52,13 @@ function formatTimestamp(ts) {
   });
 }
 
+function formatFurnitureSummary(tables, chairs) {
+  const parts = [];
+  if (tables > 0) parts.push(`${tables} mesa${tables > 1 ? 's' : ''}`);
+  if (chairs > 0) parts.push(`${chairs} silla${chairs > 1 ? 's' : ''}`);
+  return parts.length > 0 ? parts.join(' y ') : 'Ninguno';
+}
+
 function getEffectiveStatus(reg, pass, payment) {
   if (reg.status === 'pago_verificado') return 'pago_verificado';
   if (
@@ -71,6 +81,9 @@ function RegistrationAdminCard({
   const [canopy, setCanopy] = useState(reg.assignedCanopy || 'Toldo 1');
   const [spot, setSpot] = useState(reg.assignedSpot || 'Espacio 1');
   const [note, setNote] = useState(reg.adminNote || '');
+  const [assignedTables, setAssignedTables] = useState(Number(reg.requestedTables) || 0);
+  const [assignedChairs, setAssignedChairs] = useState(Number(reg.requestedChairs) || 0);
+  const [furnitureSaved, setFurnitureSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copiedPass, setCopiedPass] = useState(false);
 
@@ -91,6 +104,44 @@ function RegistrationAdminCard({
     }
   };
 
+  const reqTables = Number(reg.requestedTables) || 0;
+  const reqChairs = Number(reg.requestedChairs) || 0;
+  const paidTables = Number(payment?.extraTables) || 0;
+  const paidChairs = Number(payment?.extraChairs) || 0;
+  const hasRequestedFurniture = reqTables > 0 || reqChairs > 0;
+  const hasPaidFurniture = paidTables > 0 || paidChairs > 0;
+  const hasFurnitureMismatch =
+    Boolean(payment) && (reqTables > paidTables || reqChairs > paidChairs);
+  const canEditFurniture =
+    effectiveStatus === 'recibida' ||
+    effectiveStatus === 'en_revision' ||
+    effectiveStatus === 'espacio_confirmado' ||
+    effectiveStatus === 'pendiente_pago';
+  const hasFurnitureChanges = assignedTables !== reqTables || assignedChairs !== reqChairs;
+  const expectedTotalUsd =
+    PAYMENT_INFO.priceUsd +
+    assignedTables * PAYMENT_INFO.extraTableUsd +
+    assignedChairs * PAYMENT_INFO.extraChairUsd;
+
+  const handleSaveFurniture = async () => {
+    setSaving(true);
+    try {
+      await updateRegistrationFurniture({
+        registrationId: reg.id,
+        passToken: reg.passToken,
+        requestedTables: assignedTables,
+        requestedChairs: assignedChairs,
+      });
+      await onActionDone();
+      setFurnitureSaved(true);
+      window.setTimeout(() => setFurnitureSaved(false), 1800);
+    } catch (error) {
+      console.error('Error updating furniture:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const runStatusUpdate = async (nextStatus, submissionStatus = '') => {
     setSaving(true);
     try {
@@ -104,6 +155,9 @@ function RegistrationAdminCard({
         adminNote: note,
         submissionId: payment?.id || '',
         submissionStatus,
+        ...(canEditFurniture
+          ? { requestedTables: assignedTables, requestedChairs: assignedChairs }
+          : {}),
       });
       await onActionDone();
     } catch (error) {
@@ -173,6 +227,46 @@ function RegistrationAdminCard({
               : 'Sin asignar todavía'}
           </p>
         </div>
+        <div className="admin-reg-card__furniture">
+          <span>Mobiliario adicional (Mesas / Sillas)</span>
+          <div className="admin-furniture-badges">
+            <span
+              className={`admin-furniture-badge ${
+                hasRequestedFurniture ? 'admin-furniture-badge--requested' : ''
+              }`}
+            >
+              {hasRequestedFurniture
+                ? `Solicitó en registro: ${formatFurnitureSummary(reqTables, reqChairs)}`
+                : 'No solicitó en registro'}
+            </span>
+
+            {payment && (
+              <span
+                className={`admin-furniture-badge ${
+                  hasPaidFurniture
+                    ? effectiveStatus === 'pago_verificado'
+                      ? 'admin-furniture-badge--paid'
+                      : 'admin-furniture-badge--pending'
+                    : ''
+                }`}
+              >
+                {hasPaidFurniture
+                  ? `${
+                      effectiveStatus === 'pago_verificado'
+                        ? 'Pagó (verificado)'
+                        : 'Incluyó en pago (por verificar)'
+                    }: ${formatFurnitureSummary(paidTables, paidChairs)}`
+                  : 'Sin mobiliario adicional en pago'}
+              </span>
+            )}
+
+            {hasFurnitureMismatch && (
+              <span className="admin-furniture-badge admin-furniture-badge--warn">
+                Atención: solicitó más mobiliario del incluido en el pago
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
       {payment && (
@@ -186,6 +280,10 @@ function RegistrationAdminCard({
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
+              {` · Total: $${Number(payment.totalUsd) || PAYMENT_INFO.priceUsd} USD`}
+              {hasPaidFurniture
+                ? ` (incluye ${formatFurnitureSummary(paidTables, paidChairs)})`
+                : ''}
             </span>
           </div>
           {payment.receiptDataUrl && (
@@ -206,6 +304,88 @@ function RegistrationAdminCard({
       )}
 
       <div className="admin-reg-card__controls">
+        {canEditFurniture && (
+          <div className="admin-furniture-assign">
+            <div className="admin-furniture-assign__items">
+              <div className="admin-furniture-assign__item">
+                <span>Mesas (+${PAYMENT_INFO.extraTableUsd})</span>
+                <div className="addon-stepper" role="group" aria-label={`Mesas asignadas a ${reg.brandName}`}>
+                  <button
+                    type="button"
+                    className="addon-stepper__btn"
+                    aria-label="Quitar mesa"
+                    disabled={saving || assignedTables <= 0}
+                    onClick={() => {
+                      setAssignedTables((v) => Math.max(0, v - 1));
+                      setFurnitureSaved(false);
+                    }}
+                  >
+                    −
+                  </button>
+                  <span className="addon-stepper__val">{assignedTables}</span>
+                  <button
+                    type="button"
+                    className="addon-stepper__btn"
+                    aria-label="Agregar mesa"
+                    disabled={saving || assignedTables >= 10}
+                    onClick={() => {
+                      setAssignedTables((v) => Math.min(10, v + 1));
+                      setFurnitureSaved(false);
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="admin-furniture-assign__item">
+                <span>Sillas (+${PAYMENT_INFO.extraChairUsd})</span>
+                <div className="addon-stepper" role="group" aria-label={`Sillas asignadas a ${reg.brandName}`}>
+                  <button
+                    type="button"
+                    className="addon-stepper__btn"
+                    aria-label="Quitar silla"
+                    disabled={saving || assignedChairs <= 0}
+                    onClick={() => {
+                      setAssignedChairs((v) => Math.max(0, v - 1));
+                      setFurnitureSaved(false);
+                    }}
+                  >
+                    −
+                  </button>
+                  <span className="addon-stepper__val">{assignedChairs}</span>
+                  <button
+                    type="button"
+                    className="addon-stepper__btn"
+                    aria-label="Agregar silla"
+                    disabled={saving || assignedChairs >= 10}
+                    onClick={() => {
+                      setAssignedChairs((v) => Math.min(10, v + 1));
+                      setFurnitureSaved(false);
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-furniture-assign__actions">
+              <span className="admin-furniture-assign__total">
+                Total a pagar: <strong>${expectedTotalUsd} USD</strong>
+              </span>
+              <Button
+                variant="outline-dark"
+                size="sm"
+                disabled={saving || !hasFurnitureChanges}
+                onClick={handleSaveFurniture}
+              >
+                {furnitureSaved ? 'Guardado ✓' : 'Guardar mobiliario'}
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="admin-assign-grid">
           <div className="form-field">
             <label htmlFor={`canopy-${reg.id}`}>Toldo</label>
@@ -420,6 +600,24 @@ export function AdminPage({ onNavigateHome }) {
     );
     const electricityCount = active.filter(({ reg }) => Boolean(reg.needsElectricity)).length;
     const estimatedCanopies = Math.ceil(confirmedOrVerified.length / 3);
+    const requestedTables = active.reduce(
+      (sum, { reg }) => sum + (Number(reg.requestedTables) || 0),
+      0
+    );
+    const requestedChairs = active.reduce(
+      (sum, { reg }) => sum + (Number(reg.requestedChairs) || 0),
+      0
+    );
+    const paidTables = active.reduce(
+      (sum, { payment, effectiveStatus }) =>
+        effectiveStatus === 'pago_verificado' ? sum + (Number(payment?.extraTables) || 0) : sum,
+      0
+    );
+    const paidChairs = active.reduce(
+      (sum, { payment, effectiveStatus }) =>
+        effectiveStatus === 'pago_verificado' ? sum + (Number(payment?.extraChairs) || 0) : sum,
+      0
+    );
 
     return {
       total: active.length,
@@ -428,6 +626,10 @@ export function AdminPage({ onNavigateHome }) {
       verified,
       estimatedCanopies,
       electricityCount,
+      requestedTables,
+      requestedChairs,
+      paidTables,
+      paidChairs,
     };
   }, [enrichedRegs]);
 
@@ -526,7 +728,9 @@ export function AdminPage({ onNavigateHome }) {
                 </div>
                 <div className="admin-stat-card admin-stat-card--pine">
                   <span>Pagos verificados</span>
-                  <strong>{logisticsStats.verified}</strong>
+                  <strong>
+                    {logisticsStats.verified} / {MAX_BOOTH_SPOTS}
+                  </strong>
                 </div>
                 <div className="admin-stat-card">
                   <span>Toldos 3 × 3 m est.</span>
@@ -535,6 +739,18 @@ export function AdminPage({ onNavigateHome }) {
                 <div className="admin-stat-card">
                   <span>Piden electricidad</span>
                   <strong>{logisticsStats.electricityCount}</strong>
+                </div>
+                <div className="admin-stat-card">
+                  <span>Mesas (pag. / sol.)</span>
+                  <strong>
+                    {logisticsStats.paidTables} / {logisticsStats.requestedTables}
+                  </strong>
+                </div>
+                <div className="admin-stat-card">
+                  <span>Sillas (pag. / sol.)</span>
+                  <strong>
+                    {logisticsStats.paidChairs} / {logisticsStats.requestedChairs}
+                  </strong>
                 </div>
               </div>
 

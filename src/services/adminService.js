@@ -57,6 +57,31 @@ export async function fetchAdminDashboardData() {
   return { registrations, payments, passes };
 }
 
+function clampFurnitureCount(value) {
+  const num = Math.trunc(Number(value) || 0);
+  return Math.max(0, Math.min(10, num));
+}
+
+export async function updateRegistrationFurniture({
+  registrationId,
+  passToken,
+  requestedTables,
+  requestedChairs,
+}) {
+  const batch = writeBatch(db);
+  const furnitureFields = {
+    requestedTables: clampFurnitureCount(requestedTables),
+    requestedChairs: clampFurnitureCount(requestedChairs),
+  };
+
+  batch.update(doc(db, 'registrations', registrationId), furnitureFields);
+  if (passToken) {
+    batch.update(doc(db, 'boothPasses', passToken), furnitureFields);
+  }
+
+  await batch.commit();
+}
+
 export async function updateRegistrationStatus({
   registrationId,
   passToken,
@@ -66,8 +91,21 @@ export async function updateRegistrationStatus({
   adminNote = '',
   submissionId = '',
   submissionStatus = '',
+  requestedTables,
+  requestedChairs,
 }) {
   const batch = writeBatch(db);
+  const furnitureFields =
+    requestedTables !== undefined || requestedChairs !== undefined
+      ? {
+          ...(requestedTables !== undefined && {
+            requestedTables: clampFurnitureCount(requestedTables),
+          }),
+          ...(requestedChairs !== undefined && {
+            requestedChairs: clampFurnitureCount(requestedChairs),
+          }),
+        }
+      : {};
 
   const regRef = doc(db, 'registrations', registrationId);
   batch.update(regRef, {
@@ -75,6 +113,7 @@ export async function updateRegistrationStatus({
     assignedCanopy: assignedCanopy.trim(),
     assignedSpot: assignedSpot.trim(),
     adminNote: adminNote.trim(),
+    ...furnitureFields,
   });
 
   if (passToken) {
@@ -84,6 +123,7 @@ export async function updateRegistrationStatus({
       assignedCanopy: assignedCanopy.trim(),
       assignedSpot: assignedSpot.trim(),
       adminNote: adminNote.trim(),
+      ...furnitureFields,
     });
   }
 

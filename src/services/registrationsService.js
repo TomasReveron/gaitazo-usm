@@ -8,9 +8,15 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { PAYMENT_INFO } from '../data/eventData';
 import { db } from '../lib/firebase';
 
 const TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
+function clampFurnitureCount(value) {
+  const num = Math.trunc(Number(value) || 0);
+  return Math.max(0, Math.min(10, num));
+}
 
 function generatePassToken(length = 24) {
   const bytes = new Uint8Array(length);
@@ -38,6 +44,8 @@ export async function submitRegistration(values) {
     needsElectricity: Boolean(values.needsElectricity),
     electricityDetails: values.needsElectricity ? values.electricityDetails.trim() : '',
     foodPrepMode: values.foodPrepMode || 'no_aplica',
+    requestedTables: clampFurnitureCount(values.requestedTables),
+    requestedChairs: clampFurnitureCount(values.requestedChairs),
     status: 'recibida',
     passToken,
     assignedCanopy: '',
@@ -53,6 +61,8 @@ export async function submitRegistration(values) {
     tableWidthCm: registrationPayload.tableWidthCm,
     tableDepthCm: registrationPayload.tableDepthCm,
     needsElectricity: registrationPayload.needsElectricity,
+    requestedTables: registrationPayload.requestedTables,
+    requestedChairs: registrationPayload.requestedChairs,
     status: 'recibida',
     assignedCanopy: '',
     assignedSpot: '',
@@ -68,7 +78,7 @@ export async function submitRegistration(values) {
   return { id: regRef.id, ...registrationPayload };
 }
 
-export const MAX_BOOTH_SPOTS = 23;
+export const MAX_BOOTH_SPOTS = 20;
 
 export async function getRemainingSpots() {
   const q = query(
@@ -99,6 +109,9 @@ export async function submitPaymentForPass({
   amountBs,
   payerPhone,
   receiptDataUrl,
+  extraTables = 0,
+  extraChairs = 0,
+  totalUsd = PAYMENT_INFO.priceUsd,
 }) {
   const submissionRef = doc(collection(db, 'paymentSubmissions'));
   const passRef = doc(db, 'boothPasses', passToken);
@@ -112,6 +125,9 @@ export async function submitPaymentForPass({
     amountBs: Number(amountBs),
     payerPhone: payerPhone.trim(),
     receiptDataUrl,
+    extraTables: clampFurnitureCount(extraTables),
+    extraChairs: clampFurnitureCount(extraChairs),
+    totalUsd: Number(totalUsd) || PAYMENT_INFO.priceUsd,
     status: 'pendiente',
     createdAt: serverTimestamp(),
   };
