@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
-import { EVENT_INFO, PAYMENT_INFO, REGISTRATIONS_OPEN, USEMISTAS_CONTACTS } from '../../data/eventData';
+import {
+  CANOPY_MODES,
+  EVENT_INFO,
+  getCanopyModeInfo,
+  PAYMENT_INFO,
+  REGISTRATIONS_OPEN,
+  USEMISTAS_CONTACTS,
+} from '../../data/eventData';
 import { useBcvRate } from '../../hooks/useBcvRate';
+import { formatBs, roundBs } from '../../services/bcvService';
 import {
   getRemainingSpots,
   MAX_BOOTH_SPOTS,
@@ -35,6 +43,7 @@ const INITIAL_FORM = {
   equipment: '',
   needsElectricity: false,
   electricityDetails: '',
+  canopyMode: 'compartido',
   requestedTables: 0,
   requestedChairs: 0,
 };
@@ -102,16 +111,27 @@ function validateForm(values) {
     errors.electricityDetails = 'Máximo 500 caracteres.';
   }
 
+  if (values.canopyMode !== 'compartido' && values.canopyMode !== 'completo') {
+    errors.canopyMode = 'Selecciona si deseas toldo compartido o completo.';
+  }
+
   return errors;
 }
 
 export function RegistrationPage({ onNavigateHome }) {
   const [values, setValues] = useState(INITIAL_FORM);
-  const totalUsd =
-    PAYMENT_INFO.priceUsd +
+  const selectedMode = getCanopyModeInfo(values.canopyMode);
+  const basePriceBs = selectedMode.priceBs;
+  const furnitureUsd =
     values.requestedTables * PAYMENT_INFO.extraTableUsd +
     values.requestedChairs * PAYMENT_INFO.extraChairUsd;
-  const bcv = useBcvRate(totalUsd);
+  const bcv = useBcvRate(furnitureUsd);
+  const totalBs =
+    furnitureUsd === 0
+      ? basePriceBs
+      : bcv.amountBs !== null
+        ? roundBs(basePriceBs + bcv.amountBs)
+        : null;
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -282,6 +302,13 @@ export function RegistrationPage({ onNavigateHome }) {
                     <span>Responsable</span>
                     <strong>
                       {submittedRecord.firstName} {submittedRecord.lastName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Modalidad de toldo</span>
+                    <strong>
+                      {getCanopyModeInfo(submittedRecord.canopyMode).label} (
+                      {formatBs(getCanopyModeInfo(submittedRecord.canopyMode).priceBs)})
                     </strong>
                   </div>
                   <div>
@@ -488,8 +515,35 @@ export function RegistrationPage({ onNavigateHome }) {
                 <div className="reg-fieldset">
                   <h2 className="reg-fieldset__title">3. Espacio, mesa y equipos</h2>
                   <p className="reg-fieldset__sub">
-                    La distribución exacta dentro del toldo de 3 × 3 m se definirá el día del evento según las medidas de cada puesto.
+                    Puedes compartir un toldo de 3 × 3 m con otro emprendimiento (máximo 2 por toldo) o solicitar un toldo completo exclusivo para tu marca.
                   </p>
+
+                  <div className="form-field">
+                    <span className="form-label-text">
+                      Modalidad de toldo <span className="req">*</span>
+                    </span>
+                    <div className="canopy-mode-grid" id="reg-canopyMode">
+                      {CANOPY_MODES.map((mode) => (
+                        <label key={mode.id} className="canopy-mode-option">
+                          <input
+                            type="radio"
+                            name="canopyMode"
+                            value={mode.id}
+                            checked={values.canopyMode === mode.id}
+                            onChange={() => handleFieldChange('canopyMode', mode.id)}
+                          />
+                          <div className="canopy-mode-option__top">
+                            <strong>{mode.label}</strong>
+                            <span className="canopy-mode-option__price">
+                              {formatBs(mode.priceBs)}
+                            </span>
+                          </div>
+                          <span className="canopy-mode-option__desc">{mode.description}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {errors.canopyMode && <span className="field-error">{errors.canopyMode}</span>}
+                  </div>
 
                   <div className="reg-grid-2">
                     <div className="form-field">
@@ -629,28 +683,34 @@ export function RegistrationPage({ onNavigateHome }) {
                 <div className="price-callout price-callout--aside" aria-label="Tarifa de inscripción">
                   <div className="price-callout__top">
                     <span className="price-callout__label">Inversión del puesto</span>
-                    <span className="price-callout__tag">Tasa {PAYMENT_INFO.rateSource}</span>
+                    <span className="price-callout__tag">{selectedMode.shortLabel}</span>
                   </div>
 
                   <div className="price-callout__main">
-                    <strong className="price-callout__usd">${totalUsd} USD</strong>
-                    {bcv.amountBsFormatted ? (
-                      <span className="price-callout__bs">
-                        Equivalente hoy: <strong>{bcv.amountBsFormatted}</strong>
-                      </span>
-                    ) : bcv.loading ? (
-                      <span className="price-callout__bs">Consultando tasa oficial BCV...</span>
-                    ) : (
-                      <span className="price-callout__bs">
-                        Calculado a la tasa oficial BCV del día
-                      </span>
-                    )}
+                    <strong className="price-callout__usd">
+                      {totalBs !== null ? formatBs(totalBs) : formatBs(basePriceBs)}
+                    </strong>
+                    {furnitureUsd > 0 &&
+                      (bcv.amountBsFormatted ? (
+                        <span className="price-callout__bs">
+                          Incluye mobiliario: <strong>{bcv.amountBsFormatted}</strong> (tasa{' '}
+                          {PAYMENT_INFO.rateSource})
+                        </span>
+                      ) : bcv.loading ? (
+                        <span className="price-callout__bs">
+                          + ${furnitureUsd} USD de mobiliario (consultando {PAYMENT_INFO.rateSource}...)
+                        </span>
+                      ) : (
+                        <span className="price-callout__bs">
+                          + ${furnitureUsd} USD de mobiliario (tasa {PAYMENT_INFO.rateSource})
+                        </span>
+                      ))}
                   </div>
 
                   <p className="price-callout__meta">
-                    {(values.requestedTables > 0 || values.requestedChairs > 0) && (
+                    {furnitureUsd > 0 && (
                       <>
-                        Base ${PAYMENT_INFO.priceUsd}
+                        Toldo {formatBs(basePriceBs)}
                         {values.requestedTables > 0
                           ? ` + ${values.requestedTables} mesa${values.requestedTables > 1 ? 's' : ''} ($${values.requestedTables * PAYMENT_INFO.extraTableUsd})`
                           : ''}

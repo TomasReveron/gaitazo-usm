@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { PAYMENT_INFO } from '../data/eventData';
 import { formatBcvDate, formatBs, getBcvRate, roundBs } from '../services/bcvService';
 
 /**
  * Loads the official BCV USD rate and derives the anchored Bs. total for priceUsd.
  * @param {number} [priceUsd]
  */
-export function useBcvRate(priceUsd = PAYMENT_INFO.priceUsd) {
+export function useBcvRate(priceUsd = 0) {
   const [state, setState] = useState({
     rate: null,
     updatedAt: '',

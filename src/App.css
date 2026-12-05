@@ -769,6 +769,47 @@
   line-height: 1.4;
 }
 
+.price-callout__tiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.15rem 0;
+}
+
+.price-tier {
+  background-color: #ffffff;
+  border: 1px solid rgba(13, 59, 38, 0.14);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.price-tier__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-pine-900);
+}
+
+.price-tier__amount {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.15;
+  color: var(--color-crimson-700);
+}
+
+.price-tier__sub {
+  font-size: 0.76rem;
+  color: var(--color-ink-600);
+}
+
+@media (max-width: 560px) {
+  .price-callout__tiers {
+    grid-template-columns: 1fr;
+  }
+}
+
 .brand-split__cta {
   margin-top: 1.75rem;
 }
@@ -844,12 +885,16 @@
 .canopy-blueprint__grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   min-height: 155px;
   border: 2px solid var(--color-pine-900);
   border-radius: 6px;
   overflow: hidden;
   background-color: #ffffff;
+}
+
+.canopy-blueprint__grid--full {
+  grid-template-columns: 1fr;
 }
 
 .canopy-zone {
@@ -2354,6 +2399,77 @@
   accent-color: var(--color-crimson-700);
 }
 
+.canopy-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+.canopy-mode-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(13, 59, 38, 0.2);
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.canopy-mode-option:hover {
+  border-color: rgba(122, 28, 28, 0.45);
+}
+
+.canopy-mode-option:has(input:checked) {
+  border-color: var(--color-crimson-700);
+  background-color: rgba(122, 28, 28, 0.05);
+  box-shadow: 0 0 0 1px rgba(122, 28, 28, 0.15);
+}
+
+.canopy-mode-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.canopy-mode-option__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.canopy-mode-option__top strong {
+  font-size: 0.95rem;
+  color: var(--color-pine-900);
+}
+
+.canopy-mode-option:has(input:checked) .canopy-mode-option__top strong {
+  color: var(--color-crimson-700);
+}
+
+.canopy-mode-option__price {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--color-crimson-700);
+}
+
+.canopy-mode-option__desc {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--color-ink-600);
+}
+
+@media (max-width: 600px) {
+  .canopy-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .field-error {
   font-size: 0.82rem;
   font-weight: 500;
@@ -3334,6 +3450,43 @@
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--color-pine-900);
+}
+
+.admin-canopy-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.admin-canopy-toggle > span {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-pine-900);
+}
+
+.admin-canopy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(13, 59, 38, 0.22);
+  background-color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-pine-900);
+  cursor: pointer;
+}
+
+.admin-canopy-pill:has(input:checked) {
+  border-color: var(--color-crimson-700);
+  background-color: rgba(122, 28, 28, 0.08);
+  color: var(--color-crimson-700);
+}
+
+.admin-canopy-pill input {
+  accent-color: var(--color-crimson-700);
 }
 
 .admin-furniture-assign__actions {

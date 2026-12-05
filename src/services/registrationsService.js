@@ -8,7 +8,6 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { PAYMENT_INFO } from '../data/eventData';
 import { db } from '../lib/firebase';
 
 const TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -16,6 +15,10 @@ const TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz2345678
 function clampFurnitureCount(value) {
   const num = Math.trunc(Number(value) || 0);
   return Math.max(0, Math.min(10, num));
+}
+
+function normalizeCanopyMode(value) {
+  return value === 'completo' ? 'completo' : 'compartido';
 }
 
 function generatePassToken(length = 24) {
@@ -44,6 +47,7 @@ export async function submitRegistration(values) {
     needsElectricity: Boolean(values.needsElectricity),
     electricityDetails: values.needsElectricity ? values.electricityDetails.trim() : '',
     foodPrepMode: values.foodPrepMode || 'no_aplica',
+    canopyMode: normalizeCanopyMode(values.canopyMode),
     requestedTables: clampFurnitureCount(values.requestedTables),
     requestedChairs: clampFurnitureCount(values.requestedChairs),
     status: 'recibida',
@@ -61,6 +65,7 @@ export async function submitRegistration(values) {
     tableWidthCm: registrationPayload.tableWidthCm,
     tableDepthCm: registrationPayload.tableDepthCm,
     needsElectricity: registrationPayload.needsElectricity,
+    canopyMode: registrationPayload.canopyMode,
     requestedTables: registrationPayload.requestedTables,
     requestedChairs: registrationPayload.requestedChairs,
     status: 'recibida',
@@ -109,12 +114,14 @@ export async function submitPaymentForPass({
   amountBs,
   payerPhone,
   receiptDataUrl,
+  canopyMode = 'compartido',
   extraTables = 0,
   extraChairs = 0,
-  totalUsd = PAYMENT_INFO.priceUsd,
+  totalUsd,
 }) {
   const submissionRef = doc(collection(db, 'paymentSubmissions'));
   const passRef = doc(db, 'boothPasses', passToken);
+  const parsedTotalUsd = Number(totalUsd);
 
   const submissionPayload = {
     registrationId: registrationId.trim(),
@@ -125,9 +132,10 @@ export async function submitPaymentForPass({
     amountBs: Number(amountBs),
     payerPhone: payerPhone.trim(),
     receiptDataUrl,
+    canopyMode: normalizeCanopyMode(canopyMode),
     extraTables: clampFurnitureCount(extraTables),
     extraChairs: clampFurnitureCount(extraChairs),
-    totalUsd: Number(totalUsd) || PAYMENT_INFO.priceUsd,
+    ...(Number.isFinite(parsedTotalUsd) && parsedTotalUsd > 0 ? { totalUsd: parsedTotalUsd } : {}),
     status: 'pendiente',
     createdAt: serverTimestamp(),
   };

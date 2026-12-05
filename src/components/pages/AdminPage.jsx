@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PAYMENT_INFO } from '../../data/eventData';
+import { CANOPY_MODES, getCanopyModeInfo, PAYMENT_INFO } from '../../data/eventData';
 import {
   fetchAdminDashboardData,
   loginAdmin,
   logoutAdmin,
   subscribeAdminAuth,
-  updateRegistrationFurniture,
+  updateRegistrationLogistics,
   updateRegistrationStatus,
 } from '../../services/adminService';
+import { formatBs } from '../../services/bcvService';
 import { MAX_BOOTH_SPOTS } from '../../services/registrationsService';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -79,8 +80,13 @@ function RegistrationAdminCard({
   onPreviewReceipt,
 }) {
   const [canopy, setCanopy] = useState(reg.assignedCanopy || 'Toldo 1');
-  const [spot, setSpot] = useState(reg.assignedSpot || 'Espacio 1');
+  const [spot, setSpot] = useState(
+    reg.assignedSpot || (reg.canopyMode === 'completo' ? 'Toldo completo' : 'Espacio 1')
+  );
   const [note, setNote] = useState(reg.adminNote || '');
+  const [selectedCanopyMode, setSelectedCanopyMode] = useState(
+    reg.canopyMode === 'completo' ? 'completo' : 'compartido'
+  );
   const [assignedTables, setAssignedTables] = useState(Number(reg.requestedTables) || 0);
   const [assignedChairs, setAssignedChairs] = useState(Number(reg.requestedChairs) || 0);
   const [furnitureSaved, setFurnitureSaved] = useState(false);
@@ -112,23 +118,40 @@ function RegistrationAdminCard({
   const hasPaidFurniture = paidTables > 0 || paidChairs > 0;
   const hasFurnitureMismatch =
     Boolean(payment) && (reqTables > paidTables || reqChairs > paidChairs);
-  const canEditFurniture =
+  const canEditLogistics =
     effectiveStatus === 'recibida' ||
     effectiveStatus === 'en_revision' ||
     effectiveStatus === 'espacio_confirmado' ||
     effectiveStatus === 'pendiente_pago';
-  const hasFurnitureChanges = assignedTables !== reqTables || assignedChairs !== reqChairs;
-  const expectedTotalUsd =
-    PAYMENT_INFO.priceUsd +
+  const currentCanopyMode = reg.canopyMode;
+  const displayCanopyModeInfo = getCanopyModeInfo(selectedCanopyMode);
+  const hasLogisticsChanges =
+    !currentCanopyMode ||
+    selectedCanopyMode !== currentCanopyMode ||
+    assignedTables !== reqTables ||
+    assignedChairs !== reqChairs;
+  const expectedBaseBs = displayCanopyModeInfo.priceBs;
+  const expectedFurnitureUsd =
     assignedTables * PAYMENT_INFO.extraTableUsd +
     assignedChairs * PAYMENT_INFO.extraChairUsd;
 
-  const handleSaveFurniture = async () => {
+  const handleCanopyModeChange = (nextMode) => {
+    setSelectedCanopyMode(nextMode);
+    setFurnitureSaved(false);
+    if (nextMode === 'completo' && (spot === 'Espacio 1' || spot === 'Espacio 2')) {
+      setSpot('Toldo completo');
+    } else if (nextMode === 'compartido' && spot === 'Toldo completo') {
+      setSpot('Espacio 1');
+    }
+  };
+
+  const handleSaveLogistics = async () => {
     setSaving(true);
     try {
-      await updateRegistrationFurniture({
+      await updateRegistrationLogistics({
         registrationId: reg.id,
         passToken: reg.passToken,
+        canopyMode: selectedCanopyMode,
         requestedTables: assignedTables,
         requestedChairs: assignedChairs,
       });
@@ -136,7 +159,7 @@ function RegistrationAdminCard({
       setFurnitureSaved(true);
       window.setTimeout(() => setFurnitureSaved(false), 1800);
     } catch (error) {
-      console.error('Error updating furniture:', error);
+      console.error('Error updating logistics:', error);
     } finally {
       setSaving(false);
     }
@@ -155,8 +178,12 @@ function RegistrationAdminCard({
         adminNote: note,
         submissionId: payment?.id || '',
         submissionStatus,
-        ...(canEditFurniture
-          ? { requestedTables: assignedTables, requestedChairs: assignedChairs }
+        ...(canEditLogistics
+          ? {
+              canopyMode: selectedCanopyMode,
+              requestedTables: assignedTables,
+              requestedChairs: assignedChairs,
+            }
           : {}),
       });
       await onActionDone();
@@ -216,6 +243,13 @@ function RegistrationAdminCard({
         <div>
           <span>Electricidad</span>
           <p>{reg.needsElectricity ? `Sí — ${reg.electricityDetails}` : 'No requiere'}</p>
+        </div>
+        <div>
+          <span>Modalidad de toldo</span>
+          <p>
+            {displayCanopyModeInfo.label} ({formatBs(displayCanopyModeInfo.priceBs)})
+            {!currentCanopyMode && ' · Sin definir en registro previo'}
+          </p>
         </div>
         <div>
           <span>Puesto asignado</span>
@@ -280,7 +314,8 @@ function RegistrationAdminCard({
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
-              {` · Total: $${Number(payment.totalUsd) || PAYMENT_INFO.priceUsd} USD`}
+              {payment.canopyMode && ` · ${getCanopyModeInfo(payment.canopyMode).label}`}
+              {Number(payment.totalUsd) > 0 && ` · Total: $${Number(payment.totalUsd)} USD`}
               {hasPaidFurniture
                 ? ` (incluye ${formatFurnitureSummary(paidTables, paidChairs)})`
                 : ''}
@@ -304,9 +339,28 @@ function RegistrationAdminCard({
       )}
 
       <div className="admin-reg-card__controls">
-        {canEditFurniture && (
+        {canEditLogistics && (
           <div className="admin-furniture-assign">
             <div className="admin-furniture-assign__items">
+              <div className="admin-canopy-toggle" role="group" aria-label={`Modalidad de toldo de ${reg.brandName}`}>
+                <span>Toldo:</span>
+                {CANOPY_MODES.map((mode) => (
+                  <label key={mode.id} className="admin-canopy-pill">
+                    <input
+                      type="radio"
+                      name={`canopyMode-${reg.id}`}
+                      value={mode.id}
+                      checked={selectedCanopyMode === mode.id}
+                      disabled={saving}
+                      onChange={() => handleCanopyModeChange(mode.id)}
+                    />
+                    <span>
+                      {mode.id === 'compartido' ? 'Compartido' : 'Solo'} ({formatBs(mode.priceBs)})
+                    </span>
+                  </label>
+                ))}
+              </div>
+
               <div className="admin-furniture-assign__item">
                 <span>Mesas (+${PAYMENT_INFO.extraTableUsd})</span>
                 <div className="addon-stepper" role="group" aria-label={`Mesas asignadas a ${reg.brandName}`}>
@@ -372,15 +426,16 @@ function RegistrationAdminCard({
 
             <div className="admin-furniture-assign__actions">
               <span className="admin-furniture-assign__total">
-                Total a pagar: <strong>${expectedTotalUsd} USD</strong>
+                Base: <strong>{formatBs(expectedBaseBs)}</strong>
+                {expectedFurnitureUsd > 0 && ` + $${expectedFurnitureUsd} USD mobiliario`}
               </span>
               <Button
                 variant="outline-dark"
                 size="sm"
-                disabled={saving || !hasFurnitureChanges}
-                onClick={handleSaveFurniture}
+                disabled={saving || !hasLogisticsChanges}
+                onClick={handleSaveLogistics}
               >
-                {furnitureSaved ? 'Guardado ✓' : 'Guardar mobiliario'}
+                {furnitureSaved ? 'Guardado ✓' : 'Guardar cambios'}
               </Button>
             </div>
           </div>
@@ -406,7 +461,7 @@ function RegistrationAdminCard({
             >
               <option value="Espacio 1">Espacio 1</option>
               <option value="Espacio 2">Espacio 2</option>
-              <option value="Espacio 3">Espacio 3</option>
+              <option value="Toldo completo">Toldo completo</option>
             </select>
           </div>
           <div className="form-field">
@@ -599,7 +654,12 @@ export function AdminPage({ onNavigateHome }) {
         effectiveStatus === 'pago_verificado'
     );
     const electricityCount = active.filter(({ reg }) => Boolean(reg.needsElectricity)).length;
-    const estimatedCanopies = Math.ceil(confirmedOrVerified.length / 3);
+    const estimatedCanopies = Math.ceil(
+      confirmedOrVerified.reduce(
+        (sum, { reg }) => sum + (reg.canopyMode === 'completo' ? 1 : 0.5),
+        0
+      )
+    );
     const requestedTables = active.reduce(
       (sum, { reg }) => sum + (Number(reg.requestedTables) || 0),
       0

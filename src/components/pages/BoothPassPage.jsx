@@ -3,11 +3,13 @@ import bvcLogo from '../../assets/bvc-logo.webp';
 import {
   CANOPY_ZONES,
   EVENT_INFO,
+  getCanopyModeInfo,
   PAYMENT_INFO,
   USEMISTAS_CONTACTS,
   VENEZUELA_BANKS,
 } from '../../data/eventData';
 import { useBcvRate } from '../../hooks/useBcvRate';
+import { formatBs, roundBs } from '../../services/bcvService';
 import { getBoothPassByToken, submitPaymentForPass } from '../../services/registrationsService';
 import { compressReceiptImage } from '../../utils/imageCompress';
 import { Badge } from '../ui/Badge';
@@ -41,12 +43,18 @@ export function BoothPassPage({ onNavigateHome }) {
   const [extraTables, setExtraTables] = useState(0);
   const [extraChairs, setExtraChairs] = useState(0);
 
-  const totalUsd =
-    PAYMENT_INFO.priceUsd +
-    extraTables * PAYMENT_INFO.extraTableUsd +
-    extraChairs * PAYMENT_INFO.extraChairUsd;
+  const canopyModeInfo = getCanopyModeInfo(passData?.canopyMode);
+  const basePriceBs = canopyModeInfo.priceBs;
+  const furnitureUsd =
+    extraTables * PAYMENT_INFO.extraTableUsd + extraChairs * PAYMENT_INFO.extraChairUsd;
 
-  const bcv = useBcvRate(totalUsd);
+  const bcv = useBcvRate(furnitureUsd);
+  const totalBs =
+    furnitureUsd === 0
+      ? basePriceBs
+      : bcv.amountBs !== null
+        ? roundBs(basePriceBs + bcv.amountBs)
+        : null;
 
   const [bank, setBank] = useState('');
   const [payerPhone, setPayerPhone] = useState('');
@@ -135,8 +143,8 @@ export function BoothPassPage({ onNavigateHome }) {
 
   const displayedAmountBs = amountTouched
     ? amountBs
-    : bcv.amountBs !== null
-      ? bcv.amountBs.toFixed(2)
+    : totalBs !== null
+      ? totalBs.toFixed(2)
       : amountBs;
 
   const handlePaymentSubmit = async (event) => {
@@ -178,9 +186,9 @@ export function BoothPassPage({ onNavigateHome }) {
         amountBs: parsedAmount,
         payerPhone,
         receiptDataUrl,
+        canopyMode: canopyModeInfo.id,
         extraTables,
         extraChairs,
-        totalUsd,
       });
       setPassData((prev) => ({ ...prev, status: 'pago_en_revision' }));
     } catch (error) {
@@ -270,7 +278,7 @@ export function BoothPassPage({ onNavigateHome }) {
                   <Badge tone="pine">{meta.label}</Badge>
                   <h2 className="reg-success-card__title">Estamos revisando tu espacio</h2>
                   <p className="pass-card__lead">
-                    El equipo organizador está validando las medidas de tu mesa ({passData.tableWidthCm} × {passData.tableDepthCm} cm) y disponibilidad. Apenas quede aprobado, te enviaremos confirmación por WhatsApp para que puedas completar el Paso 2 desde este mismo enlace.
+                    El equipo organizador está validando las medidas de tu mesa ({passData.tableWidthCm} × {passData.tableDepthCm} cm), tu modalidad ({canopyModeInfo.label}) y disponibilidad. Apenas quede aprobado, te enviaremos confirmación por WhatsApp para que puedas completar el Paso 2 desde este mismo enlace.
                   </p>
                 </EditorialCard>
               )}
@@ -282,7 +290,14 @@ export function BoothPassPage({ onNavigateHome }) {
                     <Badge tone="crimson">{meta.label}</Badge>
                     <h2 className="pass-card__title">Paso 2: Realiza tu Pago Móvil</h2>
                     <p className="pass-card__lead">
-                      Tu espacio en el Bazar Navideño USM fue pre-aprobado. Realiza el Pago Móvil por ${totalUsd} USD a tasa oficial {PAYMENT_INFO.rateSource} y registra los datos de tu comprobante.
+                      Tu espacio en el Bazar Navideño USM fue pre-aprobado en modalidad{' '}
+                      <strong>{canopyModeInfo.label}</strong>. Realiza el Pago Móvil por{' '}
+                      <strong>
+                        {totalBs !== null
+                          ? formatBs(totalBs)
+                          : `${formatBs(basePriceBs)} + $${furnitureUsd} USD (tasa ${PAYMENT_INFO.rateSource})`}
+                      </strong>{' '}
+                      y registra los datos de tu comprobante.
                     </p>
 
                     <FurnitureAddonSelector
@@ -347,27 +362,28 @@ export function BoothPassPage({ onNavigateHome }) {
 
                         <div className="bank-row bank-row--amount">
                           <div>
-                            <span>Monto (${totalUsd} {PAYMENT_INFO.rateSource})</span>
-                            {(extraTables > 0 || extraChairs > 0) && (
+                            <span>Monto ({canopyModeInfo.label})</span>
+                            {furnitureUsd > 0 && (
                               <small className="bank-row__sub">
-                                Puesto ${PAYMENT_INFO.priceUsd}
+                                Toldo {formatBs(basePriceBs)}
                                 {extraTables > 0
                                   ? ` + ${extraTables} mesa${extraTables > 1 ? 's' : ''}`
                                   : ''}
                                 {extraChairs > 0
                                   ? ` + ${extraChairs} silla${extraChairs > 1 ? 's' : ''}`
                                   : ''}
+                                {bcv.amountBsFormatted ? ` (${bcv.amountBsFormatted} BCV)` : ''}
                               </small>
                             )}
                           </div>
                           <div className="bank-row__val">
-                            {bcv.amountBsFormatted ? (
+                            {totalBs !== null ? (
                               <>
-                                <strong>{bcv.amountBsFormatted}</strong>
+                                <strong>{formatBs(totalBs)}</strong>
                                 <button
                                   type="button"
                                   className="copy-chip"
-                                  onClick={() => handleCopy('amount', bcv.amountBs.toFixed(2))}
+                                  onClick={() => handleCopy('amount', totalBs.toFixed(2))}
                                 >
                                   {copiedField === 'amount' ? 'Copiado ✓' : 'Copiar'}
                                 </button>
@@ -376,7 +392,7 @@ export function BoothPassPage({ onNavigateHome }) {
                               <strong>
                                 {bcv.loading
                                   ? 'Consultando BCV...'
-                                  : `$${totalUsd} a tasa BCV del día`}
+                                  : `${formatBs(basePriceBs)} + $${furnitureUsd} USD (${PAYMENT_INFO.rateSource})`}
                               </strong>
                             )}
                           </div>
@@ -571,29 +587,39 @@ export function BoothPassPage({ onNavigateHome }) {
                     </span>
                   </div>
 
-                  {/* Mini 3-spot canopy diagram highlighting assigned spot */}
+                  {/* Mini canopy diagram highlighting assigned spot */}
                   <div className="canopy-blueprint pass-mini-map">
                     <span className="canopy-blueprint__dim-top">
                       Vista de tu {passData.assignedCanopy || 'Toldo 3 × 3 m'}
                     </span>
-                    <div className="canopy-blueprint__grid">
-                      {CANOPY_ZONES.map((zone) => {
-                        const isMine =
-                          passData.assignedSpot &&
-                          passData.assignedSpot.toLowerCase() === zone.label.toLowerCase();
-                        return (
-                          <div
-                            key={zone.id}
-                            className={`canopy-zone ${isMine ? 'canopy-zone--active' : ''}`}
-                          >
-                            <span className="canopy-zone__name">{zone.label}</span>
-                            <span className="canopy-zone__sub">
-                              {isMine ? 'Tu espacio' : 'Otra marca'}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {canopyModeInfo.id === 'completo' ||
+                    passData.assignedSpot === 'Toldo completo' ? (
+                      <div className="canopy-blueprint__grid canopy-blueprint__grid--full">
+                        <div className="canopy-zone canopy-zone--active">
+                          <span className="canopy-zone__name">Toldo completo (3 × 3 m)</span>
+                          <span className="canopy-zone__sub">Tu espacio exclusivo</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="canopy-blueprint__grid">
+                        {CANOPY_ZONES.map((zone) => {
+                          const isMine =
+                            passData.assignedSpot &&
+                            passData.assignedSpot.toLowerCase() === zone.label.toLowerCase();
+                          return (
+                            <div
+                              key={zone.id}
+                              className={`canopy-zone ${isMine ? 'canopy-zone--active' : ''}`}
+                            >
+                              <span className="canopy-zone__name">{zone.label}</span>
+                              <span className="canopy-zone__sub">
+                                {isMine ? 'Tu espacio' : 'Otra marca'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   {passData.adminNote && (

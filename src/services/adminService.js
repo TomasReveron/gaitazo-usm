@@ -62,24 +62,50 @@ function clampFurnitureCount(value) {
   return Math.max(0, Math.min(10, num));
 }
 
+function normalizeCanopyMode(value) {
+  return value === 'completo' ? 'completo' : 'compartido';
+}
+
+export async function updateRegistrationLogistics({
+  registrationId,
+  passToken,
+  canopyMode,
+  requestedTables,
+  requestedChairs,
+}) {
+  const batch = writeBatch(db);
+  const logisticsFields = {
+    ...(canopyMode !== undefined && { canopyMode: normalizeCanopyMode(canopyMode) }),
+    ...(requestedTables !== undefined && {
+      requestedTables: clampFurnitureCount(requestedTables),
+    }),
+    ...(requestedChairs !== undefined && {
+      requestedChairs: clampFurnitureCount(requestedChairs),
+    }),
+  };
+
+  if (Object.keys(logisticsFields).length === 0) return;
+
+  batch.update(doc(db, 'registrations', registrationId), logisticsFields);
+  if (passToken) {
+    batch.update(doc(db, 'boothPasses', passToken), logisticsFields);
+  }
+
+  await batch.commit();
+}
+
 export async function updateRegistrationFurniture({
   registrationId,
   passToken,
   requestedTables,
   requestedChairs,
 }) {
-  const batch = writeBatch(db);
-  const furnitureFields = {
-    requestedTables: clampFurnitureCount(requestedTables),
-    requestedChairs: clampFurnitureCount(requestedChairs),
-  };
-
-  batch.update(doc(db, 'registrations', registrationId), furnitureFields);
-  if (passToken) {
-    batch.update(doc(db, 'boothPasses', passToken), furnitureFields);
-  }
-
-  await batch.commit();
+  return updateRegistrationLogistics({
+    registrationId,
+    passToken,
+    requestedTables,
+    requestedChairs,
+  });
 }
 
 export async function updateRegistrationStatus({
@@ -91,21 +117,20 @@ export async function updateRegistrationStatus({
   adminNote = '',
   submissionId = '',
   submissionStatus = '',
+  canopyMode,
   requestedTables,
   requestedChairs,
 }) {
   const batch = writeBatch(db);
-  const furnitureFields =
-    requestedTables !== undefined || requestedChairs !== undefined
-      ? {
-          ...(requestedTables !== undefined && {
-            requestedTables: clampFurnitureCount(requestedTables),
-          }),
-          ...(requestedChairs !== undefined && {
-            requestedChairs: clampFurnitureCount(requestedChairs),
-          }),
-        }
-      : {};
+  const logisticsFields = {
+    ...(canopyMode !== undefined && { canopyMode: normalizeCanopyMode(canopyMode) }),
+    ...(requestedTables !== undefined && {
+      requestedTables: clampFurnitureCount(requestedTables),
+    }),
+    ...(requestedChairs !== undefined && {
+      requestedChairs: clampFurnitureCount(requestedChairs),
+    }),
+  };
 
   const regRef = doc(db, 'registrations', registrationId);
   batch.update(regRef, {
@@ -113,7 +138,7 @@ export async function updateRegistrationStatus({
     assignedCanopy: assignedCanopy.trim(),
     assignedSpot: assignedSpot.trim(),
     adminNote: adminNote.trim(),
-    ...furnitureFields,
+    ...logisticsFields,
   });
 
   if (passToken) {
@@ -123,7 +148,7 @@ export async function updateRegistrationStatus({
       assignedCanopy: assignedCanopy.trim(),
       assignedSpot: assignedSpot.trim(),
       adminNote: adminNote.trim(),
-      ...furnitureFields,
+      ...logisticsFields,
     });
   }
 

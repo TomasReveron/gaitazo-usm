@@ -14,7 +14,7 @@ export const EVENT_INFO = {
   brandPitch:
     'Trae tus productos al bazar y dale a la comunidad usemista la oportunidad de conocerte y comprarte ese día.',
   canopyDescription:
-    'La inscripción incluye un espacio bajo un toldo de 3 × 3 metros. La distribución exacta de los puestos dentro de los toldos se definirá el día del evento según las medidas de cada emprendimiento. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
+    'La inscripción ofrece dos modalidades bajo toldos de 3 × 3 metros: toldo compartido con otro emprendimiento (máximo 2 por toldo, Bs. 27.400) o toldo completo exclusivo para tu marca (Bs. 42.700). La distribución exacta de los puestos dentro de los toldos se definirá el día del evento según las medidas de cada emprendimiento. En el registro, cuéntanos cuánto mide tu mesa y qué equipos llevarás.',
   canopyExtras:
     'Si vendes comida, deberas llevarla lista para servir, no se permitira prepararla en el lugar. Si necesitas electricidad, dinos qué equipo vas a conectar para que podamos confirmar la disponibilidad.',
 };
@@ -31,7 +31,7 @@ export const NAV_LINKS = [
 export const HERO_HIGHLIGHTS = [
   { id: 'attendees', value: '500+', label: 'Estudiantes esperados' },
   { id: 'music', value: 'DJs en vivo', label: 'Música y ambiente festivo' },
-  { id: 'canopy', value: 'Toldos 3 × 3 m', label: 'Ubicación definida el día del evento' },
+  { id: 'canopy', value: 'Toldos 3 × 3 m', label: 'Compartido (máx. 2) o exclusivo' },
 ];
 
 export const MAIN_SPONSOR = {
@@ -54,17 +54,12 @@ export const CANOPY_ZONES = [
   {
     id: 'espacio-1',
     label: 'Espacio 1',
-    note: 'Zona lateral izquierda referencial dentro del toldo de 3 × 3 m; la distribución final se define el día del evento.',
+    note: 'Mitad izquierda referencial dentro del toldo de 3 × 3 m (máximo 2 emprendimientos por toldo).',
   },
   {
     id: 'espacio-2',
     label: 'Espacio 2',
-    note: 'Zona central referencial adaptada según ancho y fondo de tu mesa el día del evento.',
-  },
-  {
-    id: 'espacio-3',
-    label: 'Espacio 3',
-    note: 'Zona lateral derecha referencial dentro del toldo de 3 × 3 m; la ubicación exacta se define ese día.',
+    note: 'Mitad derecha referencial dentro del toldo de 3 × 3 m (máximo 2 emprendimientos por toldo).',
   },
 ];
 
@@ -121,7 +116,7 @@ export const FAQ_ITEMS = [
     id: 'mesa-sillas',
     question: '¿Qué incluye el toldo y puedo solicitar mesas o sillas?',
     answer:
-      'Tu inscripción incluye un espacio bajo un toldo de 3 × 3 metros (la distribución exacta dentro de los toldos se definirá el día del evento). Por eso en el registro te pediremos el ancho y fondo de tu mesa. Si necesitas mobiliario, puedes solicitar mesas adicionales ($12 USD c/u) o sillas ($5 USD c/u) a tasa BCV en el registro o al momento de pagar.',
+      'Tu inscripción te da acceso a un toldo de 3 × 3 metros en modalidad compartida (máximo 2 emprendimientos por toldo) o en toldo completo exclusivo para tu marca (la distribución exacta dentro de los toldos se definirá el día del evento). Por eso en el registro te pediremos el ancho y fondo de tu mesa. Si necesitas mobiliario, puedes solicitar mesas adicionales ($12 USD c/u) o sillas ($5 USD c/u) a tasa BCV en el registro o al momento de pagar.',
   },
   {
     id: 'electricidad',
@@ -133,7 +128,7 @@ export const FAQ_ITEMS = [
     id: 'pago',
     question: '¿Cuándo se realiza el pago de la inscripción y cuál es el precio?',
     answer:
-      'La inscripción por emprendimiento es de $42 USD calculados a la tasa oficial del BCV del día. Primero envías tu registro; nuestro equipo confirmará el espacio disponible por WhatsApp y te habilitará el Pago Móvil con el monto en bolívares y los datos bancarios correspondientes.',
+      'El pago de la inscripción es de Bs. 27.400 si compartes el toldo con otro emprendimiento (máximo 2 por toldo) o de Bs. 42.700 si deseas un toldo completo exclusivo para tu marca. Primero envías tu registro; nuestro equipo confirmará tu espacio por WhatsApp y te habilitará el Pago Móvil con los datos bancarios correspondientes.',
   },
 ];
 
@@ -160,11 +155,34 @@ export const PAYMENT_INFO = {
   bankCode: '0104',
   phone: '0424-2078321',
   cedula: '28.101.014',
-  priceUsd: 42,
+  sharedCanopyBs: 27400,
+  fullCanopyBs: 42700,
+  maxBrandsPerCanopy: 2,
   extraTableUsd: 12,
   extraChairUsd: 5,
   rateSource: 'BCV',
 };
+
+export const CANOPY_MODES = [
+  {
+    id: 'compartido',
+    label: 'Toldo compartido',
+    shortLabel: 'Compartido (2 por toldo)',
+    description: 'Compartes un toldo de 3 × 3 m con otro emprendimiento (máximo 2 por toldo).',
+    priceBs: PAYMENT_INFO.sharedCanopyBs,
+  },
+  {
+    id: 'completo',
+    label: 'Toldo completo',
+    shortLabel: 'Toldo solo (exclusivo)',
+    description: 'Todo el toldo de 3 × 3 m exclusivamente para tu emprendimiento.',
+    priceBs: PAYMENT_INFO.fullCanopyBs,
+  },
+];
+
+export function getCanopyModeInfo(mode) {
+  return CANOPY_MODES.find((item) => item.id === mode) || CANOPY_MODES[0];
+}
 
 export const VENEZUELA_BANKS = [
   { value: '0102 · Banco de Venezuela', label: '0102 · Banco de Venezuela' },
@@ -199,6 +217,7 @@ export const REGISTRATION_CHECKLIST = [
   'Número de WhatsApp de contacto',
   'Nombre y categoría del emprendimiento',
   'Productos que ofrecerás al público',
+  'Modalidad de toldo (compartido o completo)',
   'Medidas de tu mesa (ancho y fondo) y equipos',
   'Si necesitas electricidad (y qué conectarás)',
 ];
